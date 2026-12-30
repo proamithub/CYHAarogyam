@@ -1,0 +1,35 @@
+@model PaginationViewModel
+@using Microsoft.AspNetCore.WebUtilities
+@if (Model.TotalPages > 1)
+{
+    string BuildUrl(int page)
+    {
+        var query = new Dictionary<string, string?>();
+        foreach (var kvp in Model.QueryParams)
+        {
+            if (!string.IsNullOrWhiteSpace(kvp.Value))
+            {
+                query[kvp.Key] = kvp.Value;
+            }
+        }
+        query["page"] = page.ToString();
+        return QueryHelpers.AddQueryString(Model.BaseUrl, query);
+    }
+
+    <nav class="pagination" aria-label="Pagination">
+        @if (Model.PageNumber > 1)
+        {
+            <a class="page-link" href="@BuildUrl(Model.PageNumber - 1)">&larr; Prev</a>
+        }
+
+        @for (var i = 1; i <= Model.TotalPages; i++)
+        {
+            <a class="page-link @(i == Model.PageNumber ? "is-active" : "")" href="@BuildUrl(i)">@i</a>
+        }
+
+        @if (Model.PageNumber < Model.TotalPages)
+        {
+            <a class="page-link" href="@BuildUrl(Model.PageNumber + 1)">Next &rarr;</a>
+        }
+    </nav>
+}

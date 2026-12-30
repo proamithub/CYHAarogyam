@@ -1,0 +1,100 @@
+@model AdminBlogSaveDto
+@{
+    ViewData["Title"] = Model.Id > 0 ? "Edit Article" : "Write Article";
+    var categories = ViewData["Categories"] as IReadOnlyList<AdminCategoryDto> ?? [];
+    var presets = ViewData["PresetImages"] as IReadOnlyList<string> ?? [];
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Bilingual Ayurveda Journal</span>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+    <a href="/Admin/Blogs" class="btn btn-outline btn-sm">&larr; Back to Articles</a>
+</div>
+
+<div class="admin-card">
+    <form method="post" action="/Admin/Blogs/Edit" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="alert-error @(ViewData.ModelState.IsValid ? "" : "is-visible")"></div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="Title">Title (Hindi or English) *</label>
+                <input class="form-control" asp-for="Title" data-slug-source required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Slug">URL Slug (English URL recommended)</label>
+                <input class="form-control" asp-for="Slug" data-slug-target placeholder="e.g., vata-dosha-tips-hindi" />
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="CategoryId">Topic Category *</label>
+                <select class="form-control" asp-for="CategoryId">
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.Id">@cat.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" asp-for="LanguageCode">Language *</label>
+                    <select class="form-control" asp-for="LanguageCode">
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="ReadMinutes">Read Time (Min)</label>
+                    <input class="form-control" asp-for="ReadMinutes" type="number" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="AuthorName">Author Name *</label>
+                <input class="form-control" asp-for="AuthorName" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="PublishedDate">Published Date *</label>
+                <input class="form-control" asp-for="PublishedDate" type="date" required />
+            </div>
+        </div>
+
+        <partial name="_ImagePickerField" model="@((Model.ImageUrl ?? "", "blog", presets, "Article Cover Image"))" />
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Excerpt">Short Summary / Excerpt *</label>
+            <textarea class="form-control" asp-for="Excerpt" rows="2" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="AtAGlance">At a Glance Highlights (Separate points with | pipe)</label>
+            <textarea class="form-control" asp-for="AtAGlance" rows="2" placeholder="Point 1|Point 2|Point 3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="ContentHtml">Full Article HTML (Use &lt;h2 id="section"&gt;Heading&lt;/h2&gt; for automatic Table of Contents) *</label>
+            <div class="editor-toolbar">
+                <button type="button" class="btn btn-outline btn-sm" data-insert-html="heading">+ Section Heading (TOC)</button>
+                <button type="button" class="btn btn-outline btn-sm" data-insert-html="paragraph">+ Paragraph</button>
+                <button type="button" class="btn btn-outline btn-sm" data-insert-html="list">+ Bullet List</button>
+                <button type="button" class="btn btn-outline btn-sm" data-insert-html="bold">Bold Text</button>
+            </div>
+            <textarea id="blogContentEditor" class="form-control" asp-for="ContentHtml" rows="9" required></textarea>
+        </div>
+
+        <div class="checkbox-row">
+            <label class="checkbox-label"><input asp-for="IsEditorsPick" type="checkbox" /> Editor's Pick Banner</label>
+            <label class="checkbox-label"><input asp-for="IsFeaturedHome" type="checkbox" /> Feature on Home Page</label>
+            <label class="checkbox-label"><input asp-for="IsActive" type="checkbox" /> Published (Active)</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Article</button>
+    </form>
+</div>

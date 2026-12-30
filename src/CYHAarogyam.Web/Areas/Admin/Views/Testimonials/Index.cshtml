@@ -1,0 +1,59 @@
+@model IReadOnlyList<AdminTestimonialSaveDto>
+@{
+    ViewData["Title"] = "Manage Testimonials";
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Patient Stories</span>
+        <h1>Testimonials (@Model.Count)</h1>
+    </div>
+    <a href="/Admin/Testimonials/Edit" class="btn btn-primary">+ Add Testimonial</a>
+</div>
+
+<div class="admin-card">
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Condition &amp; Source</th>
+                    <th>Rating</th>
+                    <th>Review</th>
+                    <th>Home</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@item.PatientName</strong>
+                            <div style="font-size:0.78rem; color:var(--slate-500);">@item.ReviewDateLabel</div>
+                        </td>
+                        <td>
+                            <div>@(item.ConditionTreated ?? "Ayurvedic Care")</div>
+                            <span class="lang-pill">@item.SourcePlatform</span>
+                        </td>
+                        <td style="color:var(--gold); font-weight:700;">@item.Rating &#9733;</td>
+                        <td style="max-width:300px; font-size:0.84rem; color:var(--slate-600);">@item.ReviewText</td>
+                        <td>@(item.IsFeaturedHome ? "Yes" : "—")</td>
+                        <td><span class="status-badge @(item.IsActive ? "status-Active" : "status-Inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                        <td style="white-space:nowrap;">
+                            <div style="display:flex; gap:8px;">
+                                <a href="/Admin/Testimonials/Edit/@item.Id" class="btn btn-outline btn-sm">Edit</a>
+                                <form method="post" action="/Admin/Testimonials/Delete" onsubmit="return confirm('Delete this testimonial?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:#b91c1c; border-color:#fecaca;">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

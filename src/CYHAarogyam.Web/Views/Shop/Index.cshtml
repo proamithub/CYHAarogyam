@@ -1,0 +1,128 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Ayurvedic Shop";
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new();
+    var whatsapp = settings.TryGetValue("WhatsAppNumber", out var wa) ? wa : "917309920930";
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span> <span>Shop</span>
+        </div>
+        <span class="eyebrow">Classical Formulations</span>
+        <h1>Everyday Wellness, <span style="color:var(--teal-500);">Rooted in Ayurveda</span></h1>
+        <p>Authentic churnas, medicated tailas, and Rasayana formulations prepared under classical standards.</p>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="filter-toolbar">
+            <form method="get" action="/shop" class="filter-search-form">
+                @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory))
+                {
+                    <input type="hidden" name="category" value="@Model.ActiveCategory" />
+                }
+                <input type="search" name="search" value="@Model.SearchTerm" class="filter-search-input" placeholder="Search formulations or ingredients (e.g., Triphala, Ashwagandha, Taila)..." />
+                <button type="submit" class="btn btn-primary">Search</button>
+                @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory) || !string.IsNullOrWhiteSpace(Model.SearchTerm))
+                {
+                    <a href="/shop" class="btn btn-outline">Reset</a>
+                }
+            </form>
+
+            <div class="filter-pills">
+                <a class="filter-pill @(string.IsNullOrWhiteSpace(Model.ActiveCategory) ? "is-active" : "")"
+                   href="/shop@(string.IsNullOrWhiteSpace(Model.SearchTerm) ? "" : $"?search={Uri.EscapeDataString(Model.SearchTerm)}")">
+                    All Formulations
+                </a>
+                @foreach (var cat in Model.Categories)
+                {
+                    var active = string.Equals(cat.Slug, Model.ActiveCategory, StringComparison.OrdinalIgnoreCase);
+                    var href = $"/shop?category={Uri.EscapeDataString(cat.Slug)}" + (string.IsNullOrWhiteSpace(Model.SearchTerm) ? "" : $"&search={Uri.EscapeDataString(Model.SearchTerm)}");
+                    <a class="filter-pill @(active ? "is-active" : "")" href="@href">@cat.Name</a>
+                }
+            </div>
+        </div>
+
+        <p style="margin:0 0 18px; font-size:0.9rem; color:var(--slate-600);">
+            Showing <strong>@Model.Products.Items.Count</strong> of <strong>@Model.Products.TotalCount</strong> formulations
+        </p>
+
+        @if (Model.Products.Items.Count == 0)
+        {
+            <div class="empty-state-box">
+                <h3>No matching formulations found</h3>
+                <p style="color:var(--slate-600);">Reset filters or consult a practitioner to ask about specific medicines.</p>
+                <a href="/shop" class="btn btn-primary">Show All Products</a>
+            </div>
+        }
+        else
+        {
+            <div class="catalog-grid">
+                @foreach (var product in Model.Products.Items)
+                {
+                    <article class="treatment-card">
+                        <img class="card-thumb" src="@(product.ImageUrl ?? "/images/products/churna.svg")" alt="@product.Name" loading="lazy" />
+                        <div class="card-body">
+                            <span class="card-category">@product.CategoryName</span>
+                            <div class="therapy-meta-row">
+                                <span class="duration-pill">@(product.PackSize ?? "Standard Pack")</span>
+                                <span class="price-tag">
+                                    &#8377;@product.Price.ToString("N0")
+                                    @if (product.Mrp.HasValue && product.Mrp > product.Price)
+                                    {
+                                        var pct = Math.Round(((product.Mrp.Value - product.Price) / product.Mrp.Value) * 100);
+                                        <span class="mrp-strike">&#8377;@product.Mrp.Value.ToString("N0")</span>
+                                        <span class="discount-badge">@pct% OFF</span>
+                                    }
+                                </span>
+                            </div>
+                            <h2 class="card-title">@product.Name</h2>
+                            <p class="card-text">@product.ShortSummary</p>
+                            <div class="therapy-card-actions">
+                                <a href="/shop/@product.Slug" class="btn btn-outline btn-sm" style="flex:1;">View Details</a>
+                                <button type="button"
+                                        class="btn btn-primary btn-sm"
+                                        data-add-inquiry
+                                        data-product-slug="@product.Slug"
+                                        data-product-name="@product.Name"
+                                        data-product-price="@product.Price.ToString("N0")">
+                                    + Add to Inquiry
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <partial name="_Pagination" model="@(new PaginationViewModel
+            {
+                PageNumber = Model.Products.PageNumber,
+                TotalPages = Model.Products.TotalPages,
+                BaseUrl = "/shop",
+                QueryParams = new Dictionary<string, string?>
+                {
+                    ["category"] = Model.ActiveCategory,
+                    ["search"] = Model.SearchTerm
+                }
+            })" />
+        }
+
+        <div id="shopInquiryTray" class="shop-inquiry-bar">
+            <div>
+                <strong><span id="shopTrayCount">0</span> Formulations Selected:</strong>
+                <span id="shopTrayItemsText" style="color:#e6dfd0; font-size:0.88rem; margin-left:6px;"></span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <a id="shopTrayWhatsappBtn" href="https://wa.me/@whatsapp" target="_blank" rel="noopener noreferrer" data-whatsapp-number="@whatsapp" class="btn btn-green btn-sm">Order Selected via WhatsApp</a>
+                <button type="button" id="shopTrayClearBtn" class="btn btn-outline btn-sm" style="background:transparent; color:#ffffff; border-color:rgba(255,255,255,0.35);">Clear</button>
+            </div>
+        </div>
+
+        <div style="margin-top:34px; text-align:center;">
+            <a href="/consultation" style="font-weight:700; color:var(--teal-700);">Not sure what suits your body type? Consult a practitioner &rarr;</a>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,84 @@
+@model AdminTreatmentSaveDto
+@{
+    ViewData["Title"] = Model.Id > 0 ? "Edit Treatment" : "Add Treatment";
+    var categories = ViewData["Categories"] as IReadOnlyList<AdminCategoryDto> ?? [];
+    var presets = ViewData["PresetImages"] as IReadOnlyList<string> ?? [];
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Clinical Care Programs</span>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+    <a href="/Admin/Treatments" class="btn btn-outline btn-sm">&larr; Back to Treatments</a>
+</div>
+
+<div class="admin-card">
+    <form method="post" action="/Admin/Treatments/Edit" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="alert-error @(ViewData.ModelState.IsValid ? "" : "is-visible")"></div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="Title">Treatment Title *</label>
+                <input class="form-control" asp-for="Title" data-slug-source required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Slug">URL Slug (Auto if empty)</label>
+                <input class="form-control" asp-for="Slug" data-slug-target />
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="CategoryId">Category *</label>
+                <select class="form-control" asp-for="CategoryId">
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.Id">@cat.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" asp-for="StartingPrice">Starting Fee (&#8377;)</label>
+                    <input class="form-control" asp-for="StartingPrice" type="number" step="0.01" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="DisplayOrder">Display Order</label>
+                    <input class="form-control" asp-for="DisplayOrder" type="number" />
+                </div>
+            </div>
+        </div>
+
+        <partial name="_ImagePickerField" model="@((Model.ImageUrl ?? "", "treatments", presets, "Treatment Image (Upload or Preset SVG)"))" />
+
+        <div class="form-group">
+            <label class="form-label" asp-for="ShortSummary">Short Summary *</label>
+            <textarea class="form-control" asp-for="ShortSummary" rows="2" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="SymptomsOverview">Symptoms Overview</label>
+            <textarea class="form-control" asp-for="SymptomsOverview" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="TreatmentApproach">Ayurvedic Treatment Approach *</label>
+            <textarea class="form-control" asp-for="TreatmentApproach" rows="4" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="DietAndLifestyle">Diet &amp; Daily Routine Support</label>
+            <textarea class="form-control" asp-for="DietAndLifestyle" rows="3"></textarea>
+        </div>
+
+        <div class="checkbox-row">
+            <label class="checkbox-label"><input asp-for="IsFeaturedTop" type="checkbox" /> Feature in Home Top 8 Grid</label>
+            <label class="checkbox-label"><input asp-for="IsActive" type="checkbox" /> Active</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Treatment</button>
+    </form>
+</div>

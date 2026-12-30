@@ -1,0 +1,102 @@
+@model AdminTherapySaveDto
+@{
+    ViewData["Title"] = Model.Id > 0 ? "Edit Therapy" : "Add Therapy";
+    var categories = ViewData["Categories"] as IReadOnlyList<AdminCategoryDto> ?? [];
+    var presets = ViewData["PresetImages"] as IReadOnlyList<string> ?? [];
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Panchakarma Catalog</span>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+    <a href="/Admin/Therapies" class="btn btn-outline btn-sm">&larr; Back to Therapies</a>
+</div>
+
+<div class="admin-card">
+    <form method="post" action="/Admin/Therapies/Edit" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="alert-error @(ViewData.ModelState.IsValid ? "" : "is-visible")"></div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="Title">Therapy Title *</label>
+                <input class="form-control" asp-for="Title" data-slug-source required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Slug">URL Slug (Auto if empty)</label>
+                <input class="form-control" asp-for="Slug" data-slug-target />
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="CategoryId">Category *</label>
+                <select class="form-control" asp-for="CategoryId">
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.Id">@cat.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" asp-for="PricePerSitting">Price per Sitting (&#8377;) *</label>
+                    <input class="form-control" asp-for="PricePerSitting" type="number" step="0.01" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="DurationText">Duration *</label>
+                    <input class="form-control" asp-for="DurationText" placeholder="e.g., 45–60 min" required />
+                </div>
+            </div>
+        </div>
+
+        <partial name="_ImagePickerField" model="@((Model.ImageUrl ?? "", "therapies", presets, "Therapy Image (Upload or Preset SVG)"))" />
+
+        <div class="form-group">
+            <label class="form-label" asp-for="ShortSummary">Short Summary *</label>
+            <textarea class="form-control" asp-for="ShortSummary" rows="2" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Description">Full Clinical Description *</label>
+            <textarea class="form-control" asp-for="Description" rows="4" required></textarea>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="HowItIsDone">How It Is Performed</label>
+                <textarea class="form-control" asp-for="HowItIsDone" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Suitability">Who It Suits Best</label>
+                <textarea class="form-control" asp-for="Suitability" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="Precautions">Precautions &amp; Screening</label>
+                <textarea class="form-control" asp-for="Precautions" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Benefits">Benefits (Separate items with | pipe)</label>
+                <textarea class="form-control" asp-for="Benefits" rows="3" placeholder="Reduces stiffness|Improves circulation|Restful sleep"></textarea>
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="DisplayOrder">Display Order</label>
+                <input class="form-control" asp-for="DisplayOrder" type="number" />
+            </div>
+            <div class="checkbox-row" style="padding-top:26px;">
+                <label class="checkbox-label"><input asp-for="IsFeaturedDaily" type="checkbox" /> Feature in Home Carousel</label>
+                <label class="checkbox-label"><input asp-for="IsActive" type="checkbox" /> Active</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Therapy</button>
+    </form>
+</div>

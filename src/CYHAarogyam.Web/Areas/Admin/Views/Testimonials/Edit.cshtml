@@ -1,0 +1,70 @@
+@model AdminTestimonialSaveDto
+@{
+    ViewData["Title"] = Model.Id > 0 ? "Edit Testimonial" : "Add Testimonial";
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Patient Stories</span>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+    <a href="/Admin/Testimonials" class="btn btn-outline btn-sm">&larr; Back to List</a>
+</div>
+
+<div class="admin-card" style="max-width:740px;">
+    <form method="post" action="/Admin/Testimonials/Edit">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="alert-error @(ViewData.ModelState.IsValid ? "" : "is-visible")"></div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="PatientName">Patient Name *</label>
+                <input class="form-control" asp-for="PatientName" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="ConditionTreated">Condition / Therapy</label>
+                <input class="form-control" asp-for="ConditionTreated" placeholder="e.g., Fistula — Kshar Sutra" />
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="SourcePlatform">Source Platform</label>
+                <select class="form-control" asp-for="SourcePlatform">
+                    <option value="Google">Google</option>
+                    <option value="Clinic">Clinic Feedback</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                </select>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" asp-for="Rating">Rating (1–5)</label>
+                    <input class="form-control" asp-for="Rating" type="number" min="1" max="5" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="ReviewDateLabel">Date Label</label>
+                    <input class="form-control" asp-for="ReviewDateLabel" placeholder="e.g., 2 months ago" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="ReviewText">Review Text *</label>
+            <textarea class="form-control" asp-for="ReviewText" rows="4" required></textarea>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="DisplayOrder">Display Order</label>
+                <input class="form-control" asp-for="DisplayOrder" type="number" />
+            </div>
+            <div class="checkbox-row" style="padding-top:26px;">
+                <label class="checkbox-label"><input asp-for="IsFeaturedHome" type="checkbox" /> Feature on Home Carousel</label>
+                <label class="checkbox-label"><input asp-for="IsActive" type="checkbox" /> Active</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Testimonial</button>
+    </form>
+</div>

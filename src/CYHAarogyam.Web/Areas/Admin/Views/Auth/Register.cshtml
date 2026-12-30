@@ -1,0 +1,128 @@
+@model AdminRegisterDto
+@{
+    Layout = null;
+    var needsSetup = ViewData["NeedsInitialSetup"] is true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Register | Aarogyam Shri Ayurveda</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="auth-shell">
+        <section class="auth-brand-pane">
+            <div>
+                <a href="/" class="brand-logo" style="color:#ffffff;">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="11" fill="#2F6D6F" />
+                        <path d="M12 21C12 26.2 15.6 30 20 30C24.4 30 28 26.2 28 21H12Z" fill="#EEF7F3" />
+                        <path d="M20 9C16.8 12.2 16.5 16.6 20 19.5C23.5 16.6 23.2 12.2 20 9Z" fill="#00A859" />
+                    </svg>
+                    <span class="brand-logo__text">
+                        <span class="brand-logo__main" style="color:#ffffff;">Aarogyam</span>
+                        <span class="brand-logo__sub" style="color:#9fd3ce;">SHRI AYURVEDA</span>
+                    </span>
+                </a>
+
+                <p style="margin:36px 0 8px; color:#9fd3ce; font-weight:600;">स्वस्थस्य स्वास्थ्य रक्षणम्</p>
+                <h2 style="margin:0 0 12px; font-size:2.1rem; line-height:1.18;">@(needsSetup ? "Initial SuperAdmin Setup" : "Clinic Staff Registration")</h2>
+                <p style="margin:0; color:#c8dddd; max-width:460px;">
+                    @(needsSetup
+                        ? "Create the primary SuperAdmin account to unlock your clinic dashboard, consultation bookings, and full content publishing."
+                        : "Register a clinic coordinator or content manager account using your authorized clinic invite code.")
+                </p>
+            </div>
+
+            <div class="auth-highlight-card">
+                <strong style="font-size:0.95rem;">Role &amp; Access Safety</strong>
+                <ul class="auth-feature-list">
+                    <li>&#10003; PBKDF2 salted password security</li>
+                    <li>&#10003; First registered account receives SuperAdmin privileges</li>
+                    <li>&#10003; Invite-code gated staff onboarding after initial setup</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="auth-form-pane">
+            <div class="auth-card">
+                <span class="eyebrow">@(needsSetup ? "Step 1: SuperAdmin" : "Staff Account")</span>
+                <h1>Create Admin Account</h1>
+                <p style="margin:0 0 18px; font-size:0.9rem; color:var(--slate-600);">Fill in your details below to get started.</p>
+
+                @if (needsSetup)
+                {
+                    <div class="setup-banner">
+                        You are creating the <strong>first SuperAdmin</strong> account — no invite code is required for initial setup.
+                    </div>
+                }
+
+                <form method="post" action="/Admin/Auth/Register">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="All" class="alert-error @(ViewData.ModelState.IsValid ? "" : "is-visible")"></div>
+
+                    <div class="form-group">
+                        <label class="form-label" asp-for="FullName">Full Name *</label>
+                        <input class="form-control" asp-for="FullName" placeholder="e.g., Dr. Arvind Sharma" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" asp-for="Email">Email Address *</label>
+                        <input class="form-control" asp-for="Email" type="email" placeholder="name@aarogyamshriayurveda.com" autocomplete="email" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" asp-for="PhoneNumber">Phone Number (Optional)</label>
+                        <input class="form-control" asp-for="PhoneNumber" type="tel" placeholder="10-digit mobile number" />
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" asp-for="Password">Password *</label>
+                            <div class="password-input-wrap">
+                                <input id="regPassword" class="form-control" asp-for="Password" type="password" placeholder="Min 6 chars" autocomplete="new-password" required />
+                                <button type="button" class="password-toggle-btn" data-toggle-password="regPassword">Show</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" asp-for="ConfirmPassword">Confirm Password *</label>
+                            <div class="password-input-wrap">
+                                <input id="regConfirmPassword" class="form-control" asp-for="ConfirmPassword" type="password" placeholder="Repeat password" autocomplete="new-password" required />
+                                <button type="button" class="password-toggle-btn" data-toggle-password="regConfirmPassword">Show</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!needsSetup)
+                    {
+                        <div class="form-group">
+                            <label class="form-label" asp-for="InviteCode">Admin Invite Code *</label>
+                            <input class="form-control" asp-for="InviteCode" placeholder="Enter clinic invite code (e.g., CYH-ADMIN-2026)" required />
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">
+                        @(needsSetup ? "Create SuperAdmin & Enter Dashboard" : "Register Staff Account")
+                    </button>
+                </form>
+
+                <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border-soft); text-align:center; font-size:0.9rem; color:var(--slate-600);">
+                    Already have an account?
+                    <a href="/Admin/Auth/Login" style="color:var(--teal-700); font-weight:700;">Sign In &rarr;</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+</body>
+</html>

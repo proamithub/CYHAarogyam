@@ -1,0 +1,188 @@
+@{
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    string GetSetting(string key, string fallback) =>
+        settings.TryGetValue(key, out var val) && !string.IsNullOrWhiteSpace(val) ? val : fallback;
+
+    var brandName = GetSetting("ShortBrandName", "Aarogyam Shri Ayurveda");
+    var address = GetSetting("Address", "Plot No. 146/2, Samne Ghat, Lanka Main Road, near BHU Trauma Centre, Varanasi, Uttar Pradesh, India");
+    var phone = GetSetting("PhoneNumber", "8005252168");
+    var whatsapp = GetSetting("WhatsAppNumber", "917309920930");
+    var email = GetSetting("Email", "care@aarogyamshriayurveda.com");
+    var hours = GetSetting("ClinicHours", "Daily, 9:00 am – 7:00 pm");
+    var youtube = GetSetting("YouTubeUrl", "https://www.youtube.com/@arogyamshriayurvedaandrese7270");
+    var facebook = GetSetting("FacebookUrl", "https://www.facebook.com/AarogyamShri.RealAyurveda/videos/");
+
+    var currentPath = Context.Request.Path.Value?.ToLowerInvariant() ?? "/";
+    string ActiveClass(string prefix) => currentPath.StartsWith(prefix) ? "is-active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @brandName</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="vedic-top-strip">
+        <div class="container vedic-top-strip__inner">
+            <span>&#10047; &ldquo;स्वस्थस्य स्वास्थ्य रक्षणम्&rdquo; &bull; Classical Ayurveda &amp; Panchakarma</span>
+            <span class="vedic-top-strip__right">
+                <span>@hours</span>
+                <span>&bull;</span>
+                <a href="tel:@phone">Helpline: +91-@phone</a>
+            </span>
+        </div>
+    </div>
+    <header class="site-header">
+        <div class="container">
+            <div class="nav-bar">
+                <a class="brand-logo" href="/" aria-label="@brandName Home">
+                    <svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <rect width="40" height="40" rx="11" fill="#EEF7F3" />
+                        <path d="M12 21C12 26.2 15.6 30 20 30C24.4 30 28 26.2 28 21H12Z" fill="#2F6D6F" />
+                        <path d="M20 9C16.8 12.2 16.5 16.6 20 19.5C23.5 16.6 23.2 12.2 20 9Z" fill="#00A859" />
+                        <path d="M12.5 13.5C13.5 16.8 16.2 18.8 19.4 19.2C18.2 16.1 15.6 13.9 12.5 13.5Z" fill="#6BB68B" />
+                        <path d="M27.5 13.5C24.4 13.9 21.8 16.1 20.6 19.2C23.8 18.8 26.5 16.8 27.5 13.5Z" fill="#6BB68B" />
+                    </svg>
+                    <span class="brand-logo__text">
+                        <span class="brand-logo__main">Aarogyam</span>
+                        <span class="brand-logo__sub">SHRI AYURVEDA</span>
+                    </span>
+                </a>
+
+                <nav class="nav-links" aria-label="Main navigation">
+                    <a class="nav-link @ActiveClass("/therapies")" href="/therapies">Therapies</a>
+                    <a class="nav-link @ActiveClass("/treatments")" href="/treatments">Treatments</a>
+                    <a class="nav-link @ActiveClass("/doctors")" href="/doctors">Our Doctors</a>
+                    <a class="nav-link @ActiveClass("/blog")" href="/blog">Blog</a>
+                    <a class="nav-link @ActiveClass("/testimonials")" href="/testimonials">Testimonials</a>
+                    <a class="nav-link @ActiveClass("/shop")" href="/shop">Shop</a>
+                </nav>
+
+                <div class="nav-actions">
+                    <button type="button" id="searchToggleBtn" class="icon-btn" aria-label="Search site">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                    </button>
+
+                    <button type="button" class="btn btn-primary btn-sm nav-book-desktop" data-open-consultation>
+                        Book Appointment
+                    </button>
+
+                    <button type="button" id="mobileMenuToggle" class="icon-btn mobile-menu-toggle" aria-label="Open menu" aria-expanded="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                            <path d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="globalSearchBar" class="global-search-bar">
+            <div class="container">
+                <div class="global-search-input-wrap">
+                    <svg class="global-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input id="globalSearchInput" type="search" class="global-search-input" placeholder="Search therapies, treatments, doctors, blogs, or products..." autocomplete="off" />
+                    <div id="globalSearchResults" class="global-search-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobileNavDrawer" class="mobile-drawer">
+            <a class="nav-link @ActiveClass("/therapies")" href="/therapies">Therapies</a>
+            <a class="nav-link @ActiveClass("/treatments")" href="/treatments">Treatments</a>
+            <a class="nav-link @ActiveClass("/doctors")" href="/doctors">Our Doctors</a>
+            <a class="nav-link @ActiveClass("/blog")" href="/blog">Blog</a>
+            <a class="nav-link @ActiveClass("/testimonials")" href="/testimonials">Testimonials</a>
+            <a class="nav-link @ActiveClass("/shop")" href="/shop">Shop</a>
+            <a class="nav-link @ActiveClass("/consultation")" href="/consultation">Book Consultation</a>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div style="font-size:1.22rem; font-weight:800; color:#ffffff; margin-bottom:10px;">@brandName</div>
+                    <p style="margin:0 0 16px; font-size:0.9rem; line-height:1.65;">
+                        Doctor-led Ayurvedic treatment, classical Kshar Sutra care, and authentic Panchakarma therapy combining traditional wisdom with modern diagnostics.
+                    </p>
+                    <div class="social-pills">
+                        <a class="social-pill" href="@youtube" target="_blank" rel="noopener noreferrer">YouTube</a>
+                        <a class="social-pill" href="@facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+                        <a class="social-pill" href="https://wa.me/@whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Explore</h4>
+                    <ul class="footer-links">
+                        <li><a href="/therapies">Therapies</a></li>
+                        <li><a href="/treatments">Treatments</a></li>
+                        <li><a href="/doctors">Our Doctors</a></li>
+                        <li><a href="/prakriti-check">Prakriti (Dosha) Check</a></li>
+                        <li><a href="/shop">Ayurvedic Shop</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="/testimonials">Patient Testimonials</a></li>
+                        <li><a href="/blog">Ayurvedic Journal (Blog)</a></li>
+                        <li><a href="/consultation">Consultation Page</a></li>
+                        <li><button type="button" class="footer-link-btn" data-open-consultation>Book Free Consultation</button></li>
+                        <li><a href="/Admin">Admin Portal</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Contact Clinic</h4>
+                    <ul class="footer-links">
+                        <li><strong>Hours:</strong> @hours</li>
+                        <li><strong>Phone:</strong> <a href="tel:@phone">+91-@phone</a></li>
+                        <li><strong>Email:</strong> <a href="mailto:@email">@email</a></li>
+                        <li><strong>Address:</strong> @address</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 @brandName. All rights reserved.</span>
+                <span>Classical Ayurveda &amp; Panchakarma Care &bull; Varanasi</span>
+            </div>
+        </div>
+    </footer>
+
+    <div id="floatingCtaBar" class="floating-cta-bar">
+        <button type="button" class="btn btn-primary btn-sm" data-open-consultation>
+            Book Free Consultation
+        </button>
+        <a href="tel:@phone" class="btn btn-green btn-sm">
+            Call Us
+        </a>
+        <button type="button" id="backToTopBtn" class="icon-btn back-to-top-btn" aria-label="Back to top" title="Back to top">
+            &uarr;
+        </button>
+    </div>
+
+    <partial name="_ConsultationModal" />
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,67 @@
+@model IReadOnlyList<AdminSiteSettingDto>
+@{
+    ViewData["Title"] = "Site & Home Settings";
+
+    string ClassifyGroup(string key) => key switch
+    {
+        "ClinicName" or "ShortBrandName" or "SanskritTagline" or "HeroHeadline" or "HeroSubtitle" => "brand",
+        "Address" or "PhoneNumber" or "WhatsAppNumber" or "Email" or "ClinicHours" => "contact",
+        "YouTubeUrl" or "FacebookUrl" => "social",
+        _ => "stats"
+    };
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Global Configuration</span>
+        <h1>Site &amp; Home Page Settings</h1>
+    </div>
+    <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Preview Home Page &nearr;</a>
+</div>
+
+<div class="admin-card">
+    <p style="margin:0 0 16px; color:var(--slate-600); font-size:0.92rem;">
+        Any change saved here updates the Website header, hero section, trust stats bar, footer, and Mobile REST API (<code>/api/v1/home/settings</code>) immediately.
+    </p>
+
+    <div class="settings-tabs">
+        <button type="button" class="filter-pill is-active" data-setting-tab="all">All Settings</button>
+        <button type="button" class="filter-pill" data-setting-tab="brand">Brand &amp; Hero</button>
+        <button type="button" class="filter-pill" data-setting-tab="contact">Clinic Contact &amp; Hours</button>
+        <button type="button" class="filter-pill" data-setting-tab="stats">Trust Metrics</button>
+        <button type="button" class="filter-pill" data-setting-tab="social">Social Links</button>
+    </div>
+
+    <form method="post" action="/Admin/Settings">
+        @Html.AntiForgeryToken()
+
+        <div style="display:grid; gap:14px;">
+            @foreach (var item in Model)
+            {
+                var grp = ClassifyGroup(item.SettingKey);
+                <div data-setting-group="@grp" style="padding:14px 16px; border:1px solid var(--border-soft); border-radius:12px; background:#fcfaf4;">
+                    <label class="form-label" for="setting_@item.SettingKey" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                        <span>@item.SettingKey</span>
+                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                        {
+                            <span style="font-weight:500; color:var(--slate-500);">@item.Description</span>
+                        }
+                    </label>
+
+                    @if (item.SettingValue.Length > 95)
+                    {
+                        <textarea id="setting_@item.SettingKey" name="settings[@item.SettingKey]" class="form-control" rows="3">@item.SettingValue</textarea>
+                    }
+                    else
+                    {
+                        <input id="setting_@item.SettingKey" name="settings[@item.SettingKey]" value="@item.SettingValue" class="form-control" />
+                    }
+                </div>
+            }
+        </div>
+
+        <div style="margin-top:20px;">
+            <button type="submit" class="btn btn-primary">Save All Settings</button>
+        </div>
+    </form>
+</div>

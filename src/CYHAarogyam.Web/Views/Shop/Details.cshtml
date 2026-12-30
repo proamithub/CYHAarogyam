@@ -1,0 +1,89 @@
+@model ProductDetailDto
+@{
+    ViewData["Title"] = Model.Name;
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new();
+    var phone = settings.TryGetValue("PhoneNumber", out var ph) ? ph : "8005252168";
+    var whatsapp = settings.TryGetValue("WhatsAppNumber", out var wa) ? wa : "917309920930";
+    var waMessage = Uri.EscapeDataString($"Hello Aarogyam Shri Ayurveda, I would like to inquire/order: {Model.Name} ({Model.PackSize})");
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span>
+            <a href="/shop">Shop</a> <span>/</span>
+            <span>@Model.Name</span>
+        </div>
+
+        <div class="detail-hero-grid">
+            <div>
+                <span class="eyebrow">@Model.CategoryName</span>
+                <h1>@Model.Name</h1>
+                <p>@Model.ShortSummary</p>
+
+                <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:20px; align-items:center;">
+                    <span class="price-tag" style="font-size:1.5rem;">
+                        &#8377;@Model.Price.ToString("N0")
+                        @if (Model.Mrp.HasValue && Model.Mrp > Model.Price)
+                        {
+                            <span class="mrp-strike">&#8377;@Model.Mrp.Value.ToString("N0")</span>
+                        }
+                    </span>
+                    <span class="duration-pill">@(Model.PackSize ?? "Classical Pack")</span>
+                    <span class="lang-pill">@(Model.InStock ? "In Stock" : "Out of Stock")</span>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;">
+                    <a href="https://wa.me/@whatsapp?text=@waMessage" target="_blank" rel="noopener noreferrer" class="btn btn-green">Order via WhatsApp</a>
+                    <button type="button"
+                            class="btn btn-primary"
+                            data-open-consultation
+                            data-interest-module="Product"
+                            data-interest-title="@Model.Name">
+                        Ask Doctor Before Using
+                    </button>
+                    <a href="tel:@phone" class="btn btn-outline">Call: @phone</a>
+                </div>
+            </div>
+
+            <div class="detail-summary-card" style="padding:14px;">
+                <img src="@(Model.ImageUrl ?? "/images/products/churna.svg")" alt="@Model.Name" style="width:100%; border-radius:14px;" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="detail-content-grid">
+            <div>
+                <div class="detail-section-card">
+                    <h2>Formulation Overview</h2>
+                    <p style="margin:0; color:var(--slate-700);">@Model.Description</p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.KeyIngredients))
+                {
+                    <div class="detail-section-card">
+                        <h3>Key Classical Ingredients</h3>
+                        <p style="margin:0; color:var(--slate-700);">@Model.KeyIngredients</p>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.DosageNote))
+                {
+                    <div class="detail-section-card">
+                        <h3>Suggested Usage &amp; Dosage Guidance</h3>
+                        <p style="margin:0; color:var(--slate-700);">@Model.DosageNote</p>
+                    </div>
+                }
+            </div>
+
+            <aside>
+                <div class="medical-note-box">
+                    <strong>Practitioner Guidance:</strong> Classical Ayurvedic formulations work best when matched to your Prakriti and digestive Agni. Consult our doctor if you are pregnant, nursing, or taking prescription medication.
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

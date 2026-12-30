@@ -1,0 +1,123 @@
+@model TreatmentDetailPageDto
+@{
+    var tr = Model.Treatment;
+    ViewData["Title"] = tr.Title;
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new();
+    var phone = settings.TryGetValue("PhoneNumber", out var ph) ? ph : "8005252168";
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span>
+            <a href="/treatments">Treatments</a> <span>/</span>
+            <span>@tr.Title</span>
+        </div>
+
+        <div class="detail-hero-grid">
+            <div>
+                <span class="eyebrow">@tr.CategoryName</span>
+                <h1>@tr.Title</h1>
+                <p>@tr.ShortSummary</p>
+
+                @if (tr.StartingPrice.HasValue)
+                {
+                    <div style="margin-top:16px; font-weight:700; color:var(--teal-700);">
+                        Clinical Evaluation / Plan Starting &#8377;@tr.StartingPrice.Value.ToString("N0")
+                    </div>
+                }
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:22px;">
+                    <button type="button"
+                            class="btn btn-primary"
+                            data-open-consultation
+                            data-interest-module="Treatment"
+                            data-interest-title="@tr.Title">
+                        Book Free Consultation
+                    </button>
+                    <a href="tel:@phone" class="btn btn-green">Call: @phone</a>
+                </div>
+            </div>
+
+            <div class="detail-summary-card" style="padding:14px;">
+                <img src="@(tr.ImageUrl ?? "/images/treatments/piles.svg")" alt="@tr.Title" style="width:100%; border-radius:14px;" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="detail-content-grid">
+            <div>
+                @if (!string.IsNullOrWhiteSpace(tr.SymptomsOverview))
+                {
+                    <div class="detail-section-card">
+                        <h2>Common Symptoms &amp; Concerns</h2>
+                        <p style="margin:0; color:var(--slate-700);">@tr.SymptomsOverview</p>
+                    </div>
+                }
+
+                <div class="detail-section-card">
+                    <h2>Our Ayurvedic Treatment Approach</h2>
+                    <p style="margin:0; color:var(--slate-700);">@tr.TreatmentApproach</p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(tr.DietAndLifestyle))
+                {
+                    <div class="detail-section-card">
+                        <h3>Diet &amp; Daily Routine Support</h3>
+                        <p style="margin:0; color:var(--slate-700);">@tr.DietAndLifestyle</p>
+                    </div>
+                }
+
+                <div class="medical-note-box">
+                    <strong>Responsible Medical Note:</strong> Information here is educational. Exact medicines, Kshar Sutra, or Panchakarma suitability are confirmed only after a qualified doctor reviews your medical history and reports.
+                </div>
+            </div>
+
+            <aside>
+                <div class="detail-section-card" style="background:var(--slate-950); color:#ffffff;">
+                    <h3 style="color:#ffffff;">Need a Personalized Plan?</h3>
+                    <p style="color:#c5d9db; font-size:0.9rem;">Consult online or visit our Varanasi clinic near BHU Trauma Centre with your recent diagnostic reports.</p>
+                    <button type="button"
+                            class="btn btn-light"
+                            style="width:100%; margin-bottom:10px;"
+                            data-open-consultation
+                            data-interest-module="Treatment"
+                            data-interest-title="@tr.Title">
+                        Book Doctor Review
+                    </button>
+                    <a href="/consultation?module=Treatment&interest=@Uri.EscapeDataString(tr.Title)" class="btn btn-outline" style="width:100%; background:transparent; color:#ffffff; border-color:rgba(255,255,255,0.35);">
+                        Open Full Booking Page
+                    </a>
+                </div>
+            </aside>
+        </div>
+
+        @if (Model.RelatedTreatments.Count > 0)
+        {
+            <div style="margin-top:46px;">
+                <h2 class="section-title" style="margin-bottom:22px;">Related <span class="accent">Programs</span></h2>
+                <div class="catalog-grid">
+                    @foreach (var rel in Model.RelatedTreatments)
+                    {
+                        <article class="treatment-card">
+                            <img class="card-thumb" src="@(rel.ImageUrl ?? "/images/treatments/piles.svg")" alt="@rel.Title" loading="lazy" />
+                            <div class="card-body">
+                                <span class="card-category">@rel.CategoryName</span>
+                                <h3 class="card-title">@rel.Title</h3>
+                                <p class="card-text">@rel.ShortSummary</p>
+                                <a class="card-footer-link" href="/treatments/@rel.Slug">
+                                    <span>Learn more</span> <span>&rarr;</span>
+                                </a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </div>
+        }
+
+        <partial name="_ModuleFaqSection" model="Model.Faqs" />
+    </div>
+</section>

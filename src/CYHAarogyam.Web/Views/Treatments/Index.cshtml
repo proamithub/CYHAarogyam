@@ -1,0 +1,109 @@
+@model TreatmentListViewModel
+@{
+    ViewData["Title"] = "Ayurvedic Treatments & Conditions";
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new();
+    var whatsapp = settings.TryGetValue("WhatsAppNumber", out var wa) ? wa : "917309920930";
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span> <span>Treatments</span>
+        </div>
+        <span class="eyebrow">Clinical Programs &amp; Conditions</span>
+        <h1>Ayurvedic <span style="color:var(--teal-500);">Treatments</span></h1>
+        <p>Root-cause care programs combining classical Ayurvedic medicines, Kshar Sutra, Panchakarma therapies, and practical Indian diet planning.</p>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="filter-toolbar">
+            <form method="get" action="/treatments" class="filter-search-form">
+                @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory))
+                {
+                    <input type="hidden" name="category" value="@Model.ActiveCategory" />
+                }
+                <input type="search" name="search" value="@Model.SearchTerm" class="filter-search-input" placeholder="Search condition or program (e.g., Piles, Fatty Liver, Arthritis, PCOD)..." />
+                <button type="submit" class="btn btn-primary">Search</button>
+                @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory) || !string.IsNullOrWhiteSpace(Model.SearchTerm))
+                {
+                    <a href="/treatments" class="btn btn-outline">Reset</a>
+                }
+            </form>
+
+            <div class="filter-pills">
+                <a class="filter-pill @(string.IsNullOrWhiteSpace(Model.ActiveCategory) ? "is-active" : "")"
+                   href="/treatments@(string.IsNullOrWhiteSpace(Model.SearchTerm) ? "" : $"?search={Uri.EscapeDataString(Model.SearchTerm)}")">
+                    All Programs
+                </a>
+                @foreach (var cat in Model.Categories)
+                {
+                    var active = string.Equals(cat.Slug, Model.ActiveCategory, StringComparison.OrdinalIgnoreCase);
+                    var href = $"/treatments?category={Uri.EscapeDataString(cat.Slug)}" + (string.IsNullOrWhiteSpace(Model.SearchTerm) ? "" : $"&search={Uri.EscapeDataString(Model.SearchTerm)}");
+                    <a class="filter-pill @(active ? "is-active" : "")" href="@href">@cat.Name</a>
+                }
+            </div>
+        </div>
+
+        <p style="margin:0 0 18px; font-size:0.9rem; color:var(--slate-600);">
+            Showing <strong>@Model.Treatments.Items.Count</strong> of <strong>@Model.Treatments.TotalCount</strong> treatment programs
+        </p>
+
+        @if (Model.Treatments.Items.Count == 0)
+        {
+            <div class="empty-state-box">
+                <h3>No matching treatments found</h3>
+                <p style="color:var(--slate-600);">Try another keyword or reset category filters.</p>
+                <a href="/treatments" class="btn btn-primary">View All Treatments</a>
+            </div>
+        }
+        else
+        {
+            <div class="catalog-grid">
+                @foreach (var item in Model.Treatments.Items)
+                {
+                    <article class="treatment-card">
+                        <img class="card-thumb" src="@(item.ImageUrl ?? "/images/treatments/piles.svg")" alt="@item.Title" loading="lazy" />
+                        <div class="card-body">
+                            <span class="card-category">@item.CategoryName</span>
+                            <h2 class="card-title">@item.Title</h2>
+                            <p class="card-text">@item.ShortSummary</p>
+                            <div class="therapy-card-actions">
+                                <a href="/treatments/@item.Slug" class="btn btn-outline btn-sm" style="flex:1;">Read Care Plan</a>
+                                <button type="button"
+                                        class="btn btn-primary btn-sm"
+                                        data-open-consultation
+                                        data-interest-module="Treatment"
+                                        data-interest-title="@item.Title">
+                                    Consult
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <partial name="_Pagination" model="@(new PaginationViewModel
+            {
+                PageNumber = Model.Treatments.PageNumber,
+                TotalPages = Model.Treatments.TotalPages,
+                BaseUrl = "/treatments",
+                QueryParams = new Dictionary<string, string?>
+                {
+                    ["category"] = Model.ActiveCategory,
+                    ["search"] = Model.SearchTerm
+                }
+            })" />
+        }
+
+        <div class="cta-banner" style="margin-top:48px;">
+            <h2>Discuss your symptoms &amp; reports with our physicians</h2>
+            <p>Get an honest evaluation of expected duration, Kshar Sutra or Panchakarma suitability, and cost before starting.</p>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                <a href="/consultation" class="btn btn-light">Book Free Consultation</a>
+                <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener noreferrer" class="btn btn-green">WhatsApp Clinic</a>
+            </div>
+        </div>
+    </div>
+</section>

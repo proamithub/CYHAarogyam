@@ -1,0 +1,133 @@
+@model PagedResult<ConsultationResultDto>
+@{
+    ViewData["Title"] = "Consultation Leads";
+    var filterStatus = ViewData["FilterStatus"] as string;
+    var filterMode = ViewData["FilterMode"] as string;
+    var filterSource = ViewData["FilterSource"] as string;
+    var filterSearch = ViewData["FilterSearch"] as string;
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Clinic Operations</span>
+        <h1>Consultation Leads (@Model.TotalCount)</h1>
+    </div>
+</div>
+
+<div class="admin-card">
+    <form method="get" action="/Admin/Leads" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input type="search" name="search" value="@filterSearch" class="form-control" style="flex:1; min-width:210px;" placeholder="Search name, phone, booking code, or topic..." />
+        <select name="status" class="form-control" style="width:auto;">
+            <option value="">All Statuses</option>
+            @foreach (var st in LeadStatuses.All)
+            {
+                <option value="@st" selected="@(st == filterStatus)">@st</option>
+            }
+        </select>
+        <select name="mode" class="form-control" style="width:auto;">
+            <option value="">All Modes</option>
+            <option value="In-Person" selected="@(filterMode == "In-Person")">In-Person</option>
+            <option value="Online" selected="@(filterMode == "Online")">Online</option>
+        </select>
+        <select name="source" class="form-control" style="width:auto;">
+            <option value="">All Channels</option>
+            <option value="Web" selected="@(filterSource == "Web")">Web</option>
+            <option value="MobileApp" selected="@(filterSource == "MobileApp")">MobileApp</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <a href="/Admin/Leads" class="btn btn-outline btn-sm">Reset</a>
+    </form>
+</div>
+
+<div class="admin-card">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state-box">
+            <h3>No consultation requests match your filter</h3>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Code &amp; Date</th>
+                        <th>Patient Info</th>
+                        <th>Mode / Topic</th>
+                        <th>Concern</th>
+                        <th>Status &amp; Staff Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lead in Model.Items)
+                    {
+                        <tr>
+                            <td style="white-space:nowrap;">
+                                <div style="font-weight:700; color:var(--teal-700);">@lead.BookingCode</div>
+                                <div style="font-size:0.78rem; color:var(--slate-500);">@lead.CreatedAt.ToString("dd MMM yyyy HH:mm")</div>
+                            </td>
+                            <td>
+                                <strong>@lead.FullName</strong>
+                                <div><a href="tel:@lead.PhoneNumber" style="color:var(--teal-700); font-weight:600;">@lead.PhoneNumber</a></div>
+                                @if (!string.IsNullOrWhiteSpace(lead.City) || !string.IsNullOrWhiteSpace(lead.Email))
+                                {
+                                    <div style="font-size:0.78rem; color:var(--slate-500);">@lead.City @lead.Email</div>
+                                }
+                            </td>
+                            <td>
+                                <span class="duration-pill">@lead.PreferredMode</span>
+                                <span class="lang-pill">@lead.SourceChannel</span>
+                                @if (!string.IsNullOrWhiteSpace(lead.InterestTitle))
+                                {
+                                    <div style="margin-top:4px; font-weight:600; font-size:0.84rem;">@lead.InterestTitle</div>
+                                }
+                            </td>
+                            <td style="max-width:220px; font-size:0.84rem; color:var(--slate-600);">
+                                @(string.IsNullOrWhiteSpace(lead.HealthConcern) ? "—" : lead.HealthConcern)
+                            </td>
+                            <td>
+                                <form method="post" action="/Admin/Leads/UpdateStatus" style="display:grid; gap:6px; min-width:210px;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@lead.Id" />
+                                    <div style="display:flex; gap:6px;">
+                                        <select name="status" class="form-control" style="padding:5px 8px; font-size:0.82rem;">
+                                            @foreach (var st in LeadStatuses.All)
+                                            {
+                                                <option value="@st" selected="@(st == lead.Status)">@st</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                    </div>
+                                    <input type="text" name="adminNotes" value="@lead.AdminNotes" class="form-control" style="padding:5px 8px; font-size:0.8rem;" placeholder="Add clinic follow-up note..." />
+                                </form>
+                            </td>
+                            <td>
+                                <form method="post" action="/Admin/Leads/Delete" onsubmit="return confirm('Delete this consultation record?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@lead.Id" />
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:#b91c1c; border-color:#fecaca;">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="~/Views/Shared/_Pagination.cshtml" model="@(new CYHAarogyam.Web.ViewModels.PaginationViewModel
+        {
+            PageNumber = Model.PageNumber,
+            TotalPages = Model.TotalPages,
+            BaseUrl = "/Admin/Leads",
+            QueryParams = new Dictionary<string, string?>
+            {
+                ["status"] = filterStatus,
+                ["mode"] = filterMode,
+                ["source"] = filterSource,
+                ["search"] = filterSearch
+            }
+        })" />
+    }
+</div>

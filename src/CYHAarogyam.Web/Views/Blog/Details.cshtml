@@ -1,0 +1,132 @@
+@model BlogDetailPageDto
+@using System.Text.RegularExpressions
+@{
+    var post = Model.Post;
+    ViewData["Title"] = post.Title;
+
+    var headings = Regex.Matches(post.ContentHtml ?? "", @"<h2[^>]*id=""([^""]+)""[^>]*>(.*?)</h2>", RegexOptions.IgnoreCase)
+        .Select(m => (Id: m.Groups[1].Value, Text: Regex.Replace(m.Groups[2].Value, "<.*?>", string.Empty)))
+        .ToList();
+}
+
+<div class="reading-progress-track" aria-hidden="true">
+    <div id="readingProgressBar" class="reading-progress-bar"></div>
+</div>
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span>
+            <a href="/blog">Blog</a> <span>/</span>
+            <span>@post.CategoryName</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+            <span class="lang-pill">@(post.LanguageCode == "hi" ? "हिंदी लेख" : "English")</span>
+            <span class="duration-pill">@post.CategoryName</span>
+            <span style="font-size:0.86rem; color:var(--slate-600);">@post.PublishedDate.ToString("dd MMM yyyy") &bull; @post.ReadMinutes min read</span>
+        </div>
+        <h1>@post.Title</h1>
+        <p>@post.Excerpt</p>
+        <div style="margin-top:12px; font-size:0.88rem; color:var(--slate-600);">By <strong>@post.AuthorName</strong></div>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="detail-content-grid">
+            <div>
+                <div class="detail-section-card" style="padding:16px;">
+                    <img src="@(post.ImageUrl ?? "/images/blog/wellness.svg")" alt="@post.Title" style="width:100%; max-height:320px; object-fit:cover; border-radius:12px;" />
+                </div>
+
+                @if (post.KeyHighlights.Count > 0)
+                {
+                    <div class="detail-section-card" style="background:var(--teal-50); border-color:#cfe4df;">
+                        <h3>At a Glance</h3>
+                        <ul class="benefit-list">
+                            @foreach (var item in post.KeyHighlights)
+                            {
+                                <li>@item</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <div class="reader-tools-bar">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:0.82rem; font-weight:700; color:var(--slate-600);">Reading Size:</span>
+                        <button type="button" id="fontDecreaseBtn" class="btn btn-outline btn-sm">A-</button>
+                        <button type="button" id="fontIncreaseBtn" class="btn btn-outline btn-sm">A+</button>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button type="button" id="copyArticleLinkBtn" class="btn btn-outline btn-sm">Copy Link</button>
+                        <a href="https://wa.me/?text=@Uri.EscapeDataString($"{post.Title} - {Context.Request.Scheme}://{Context.Request.Host}/blog/{post.Slug}")" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm">Share on WhatsApp</a>
+                    </div>
+                </div>
+
+                <div id="articleProseBody" class="detail-section-card article-prose">
+                    @Html.Raw(post.ContentHtml)
+                </div>
+
+                <div class="medical-note-box">
+                    <strong>Editorial Note:</strong> Educational articles explain traditional Ayurvedic principles and do not substitute an in-person or supervised physician diagnosis.
+                </div>
+            </div>
+
+            <aside>
+                @if (headings.Count > 0)
+                {
+                    <div class="detail-section-card">
+                        <h3>In This Article</h3>
+                        <ul class="toc-list">
+                            @foreach (var h in headings)
+                            {
+                                <li><a href="#@h.Id">&rarr; @h.Text</a></li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <div class="detail-section-card" style="background:var(--slate-950); color:#ffffff;">
+                    <h3 style="color:#ffffff;">Want Personalized Advice?</h3>
+                    <p style="color:#c5d9db; font-size:0.9rem;">Discuss your Prakriti and symptoms with our Ayurveda doctors.</p>
+                    <button type="button"
+                            class="btn btn-light"
+                            style="width:100%; margin-bottom:10px;"
+                            data-open-consultation
+                            data-interest-module="Blog"
+                            data-interest-title="@post.Title">
+                        Book Free Consultation
+                    </button>
+                    <a href="/treatments" class="btn btn-outline" style="width:100%; background:transparent; color:#ffffff; border-color:rgba(255,255,255,0.35);">Explore Treatments</a>
+                </div>
+            </aside>
+        </div>
+
+        @if (Model.RelatedPosts.Count > 0)
+        {
+            <div style="margin-top:44px;">
+                <h2 class="section-title" style="margin-bottom:22px;">Related <span class="accent">Articles</span></h2>
+                <div class="blogs-grid">
+                    @foreach (var rel in Model.RelatedPosts)
+                    {
+                        <article class="treatment-card">
+                            <img class="card-thumb" src="@(rel.ImageUrl ?? "/images/blog/wellness.svg")" alt="@rel.Title" loading="lazy" />
+                            <div class="card-body">
+                                <div class="blog-meta-row">
+                                    <span class="lang-pill">@(rel.LanguageCode == "hi" ? "हिंदी लेख" : "English")</span>
+                                    <span>@rel.PublishedDate.ToString("dd MMM yyyy")</span>
+                                </div>
+                                <h3 class="card-title">@rel.Title</h3>
+                                <p class="card-text">@rel.Excerpt</p>
+                                <a class="card-footer-link" href="/blog/@rel.Slug">
+                                    <span>Read article</span> <span>&rarr;</span>
+                                </a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,139 @@
+@model BlogListViewModel
+@{
+    ViewData["Title"] = "The Aarogyam Journal — Ayurvedic Insights";
+    var showPick = Model.Posts.PageNumber == 1
+        && string.IsNullOrWhiteSpace(Model.ActiveCategory)
+        && string.IsNullOrWhiteSpace(Model.LanguageCode)
+        && string.IsNullOrWhiteSpace(Model.SearchTerm);
+
+    var editorsPick = showPick ? Model.Posts.Items.FirstOrDefault(p => p.IsEditorsPick) : null;
+    var feedPosts = editorsPick is null
+        ? Model.Posts.Items
+        : Model.Posts.Items.Where(p => p.Id != editorsPick.Id).ToList();
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span> <span>Blog</span>
+        </div>
+        <span class="eyebrow">The Aarogyam Journal</span>
+        <h1>Ancient Wisdom. <span style="color:var(--teal-500);">Everyday Wellbeing.</span></h1>
+        <p>Bilingual (Hindi &amp; English) patient education articles on Tridosha balance, Panchakarma clarity, and clinical guides.</p>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        @if (editorsPick is not null)
+        {
+            <article class="editors-pick-card">
+                <div>
+                    <span class="eyebrow">Editor's Pick &bull; @editorsPick.CategoryName</span>
+                    <h2 style="margin:4px 0 10px; font-size:1.6rem;">@editorsPick.Title</h2>
+                    <p style="margin:0 0 16px; color:var(--slate-700);">@editorsPick.Excerpt</p>
+                    <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; font-size:0.84rem; color:var(--slate-600); margin-bottom:18px;">
+                        <span>By <strong>@editorsPick.AuthorName</strong></span>
+                        <span>&bull;</span>
+                        <span>@editorsPick.PublishedDate.ToString("dd MMM yyyy")</span>
+                        <span>&bull;</span>
+                        <span>@editorsPick.ReadMinutes min read</span>
+                    </div>
+                    <a href="/blog/@editorsPick.Slug" class="btn btn-primary">Read Featured Guide &rarr;</a>
+                </div>
+                <div>
+                    <img src="@(editorsPick.ImageUrl ?? "/images/blog/wellness.svg")" alt="@editorsPick.Title" style="width:100%; border-radius:16px;" />
+                </div>
+            </article>
+        }
+
+        <div class="filter-toolbar">
+            <form method="get" action="/blog" class="filter-search-form">
+                @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory))
+                {
+                    <input type="hidden" name="category" value="@Model.ActiveCategory" />
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.LanguageCode))
+                {
+                    <input type="hidden" name="lang" value="@Model.LanguageCode" />
+                }
+                <input type="search" name="search" value="@Model.SearchTerm" class="filter-search-input" placeholder="Search articles (e.g., Vata, Pitta, Kshar Sutra, Panchakarma)..." />
+                <button type="submit" class="btn btn-primary">Search</button>
+                @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory) || !string.IsNullOrWhiteSpace(Model.LanguageCode) || !string.IsNullOrWhiteSpace(Model.SearchTerm))
+                {
+                    <a href="/blog" class="btn btn-outline">Reset</a>
+                }
+            </form>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+                <div class="filter-pills">
+                    <a class="filter-pill @(string.IsNullOrWhiteSpace(Model.ActiveCategory) ? "is-active" : "")"
+                       href="/blog@(string.IsNullOrWhiteSpace(Model.LanguageCode) ? "" : $"?lang={Uri.EscapeDataString(Model.LanguageCode)}")">
+                        All Topics
+                    </a>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        var active = string.Equals(cat.Slug, Model.ActiveCategory, StringComparison.OrdinalIgnoreCase);
+                        var href = $"/blog?category={Uri.EscapeDataString(cat.Slug)}" + (string.IsNullOrWhiteSpace(Model.LanguageCode) ? "" : $"&lang={Uri.EscapeDataString(Model.LanguageCode)}");
+                        <a class="filter-pill @(active ? "is-active" : "")" href="@href">@cat.Name</a>
+                    }
+                </div>
+
+                <div class="filter-pills">
+                    <a class="filter-pill @(string.IsNullOrWhiteSpace(Model.LanguageCode) ? "is-active" : "")"
+                       href="/blog@(string.IsNullOrWhiteSpace(Model.ActiveCategory) ? "" : $"?category={Uri.EscapeDataString(Model.ActiveCategory)}")">All Languages</a>
+                    <a class="filter-pill @(Model.LanguageCode == "hi" ? "is-active" : "")"
+                       href="/blog?lang=hi@(string.IsNullOrWhiteSpace(Model.ActiveCategory) ? "" : $"&category={Uri.EscapeDataString(Model.ActiveCategory)}")">हिंदी</a>
+                    <a class="filter-pill @(Model.LanguageCode == "en" ? "is-active" : "")"
+                       href="/blog?lang=en@(string.IsNullOrWhiteSpace(Model.ActiveCategory) ? "" : $"&category={Uri.EscapeDataString(Model.ActiveCategory)}")">English</a>
+                </div>
+            </div>
+        </div>
+
+        @if (feedPosts.Count == 0 && editorsPick is null)
+        {
+            <div class="empty-state-box">
+                <h3>No matching articles found</h3>
+                <p style="color:var(--slate-600);">Try switching language or clearing topic filters.</p>
+                <a href="/blog" class="btn btn-primary">View All Articles</a>
+            </div>
+        }
+        else
+        {
+            <div class="catalog-grid">
+                @foreach (var post in feedPosts)
+                {
+                    <article class="treatment-card">
+                        <img class="card-thumb" src="@(post.ImageUrl ?? "/images/blog/wellness.svg")" alt="@post.Title" loading="lazy" />
+                        <div class="card-body">
+                            <div class="blog-meta-row">
+                                <span class="lang-pill">@(post.LanguageCode == "hi" ? "हिंदी लेख" : "English")</span>
+                                <span>@post.PublishedDate.ToString("dd MMM yyyy") &bull; @post.ReadMinutes min</span>
+                            </div>
+                            <span class="card-category">@post.CategoryName</span>
+                            <h2 class="card-title">@post.Title</h2>
+                            <p class="card-text">@post.Excerpt</p>
+                            <a class="card-footer-link" href="/blog/@post.Slug">
+                                <span>Read article</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <partial name="_Pagination" model="@(new PaginationViewModel
+            {
+                PageNumber = Model.Posts.PageNumber,
+                TotalPages = Model.Posts.TotalPages,
+                BaseUrl = "/blog",
+                QueryParams = new Dictionary<string, string?>
+                {
+                    ["category"] = Model.ActiveCategory,
+                    ["lang"] = Model.LanguageCode,
+                    ["search"] = Model.SearchTerm
+                }
+            })" />
+        }
+    </div>
+</section>

@@ -1,0 +1,79 @@
+@model AdminDoctorSaveDto
+@{
+    ViewData["Title"] = Model.Id > 0 ? "Edit Doctor" : "Add Doctor";
+    var presets = ViewData["PresetImages"] as IReadOnlyList<string> ?? [];
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Physician Directory</span>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+    <a href="/Admin/Doctors" class="btn btn-outline btn-sm">&larr; Back to Doctors</a>
+</div>
+
+<div class="admin-card">
+    <form method="post" action="/Admin/Doctors/Edit" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="alert-error @(ViewData.ModelState.IsValid ? "" : "is-visible")"></div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="FullName">Full Name *</label>
+                <input class="form-control" asp-for="FullName" data-slug-source required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Slug">URL Slug (Auto if empty)</label>
+                <input class="form-control" asp-for="Slug" data-slug-target />
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="Qualification">Qualification *</label>
+                <input class="form-control" asp-for="Qualification" placeholder="e.g., BAMS, MD (Ayurveda)" required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Specialization">Specialization *</label>
+                <input class="form-control" asp-for="Specialization" required />
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="City">City *</label>
+                <input class="form-control" asp-for="City" required />
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" asp-for="ExperienceYears">Experience (Years)</label>
+                    <input class="form-control" asp-for="ExperienceYears" type="number" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="DisplayOrder">Display Order</label>
+                    <input class="form-control" asp-for="DisplayOrder" type="number" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="ConsultationTiming">Consultation Timings</label>
+            <input class="form-control" asp-for="ConsultationTiming" placeholder="e.g., Mon–Sat: 9:30 AM – 6:30 PM" />
+        </div>
+
+        <partial name="_ImagePickerField" model="@((Model.PhotoUrl ?? "", "doctors", presets, "Doctor Photo (Upload or Preset SVG)"))" />
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Bio">Clinical Bio</label>
+            <textarea class="form-control" asp-for="Bio" rows="4"></textarea>
+        </div>
+
+        <div class="checkbox-row">
+            <label class="checkbox-label"><input asp-for="IsFeatured" type="checkbox" /> Featured Specialist</label>
+            <label class="checkbox-label"><input asp-for="IsActive" type="checkbox" /> Active</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Doctor Profile</button>
+    </form>
+</div>

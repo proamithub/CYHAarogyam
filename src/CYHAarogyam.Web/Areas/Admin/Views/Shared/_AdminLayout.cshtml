@@ -1,0 +1,115 @@
+@using System.Security.Claims
+@{
+    var path = Context.Request.Path.Value?.ToLowerInvariant() ?? "/admin";
+    string ActiveNav(string segment) =>
+        segment == "/admin"
+            ? (path == "/admin" || path == "/admin/dashboard" || path == "/admin/dashboard/index" ? "is-active" : "")
+            : (path.StartsWith(segment) ? "is-active" : "");
+
+    var adminName = User.FindFirstValue(ClaimTypes.Name) ?? "Admin";
+    var adminRole = User.FindFirstValue(ClaimTypes.Role) ?? "Staff";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin | Aarogyam Shri Ayurveda</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside id="adminSidebar" class="admin-sidebar">
+            <div class="admin-sidebar-header">
+                <a href="/Admin" class="brand-logo" style="color:#ffffff;">
+                    <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="10" fill="#2F6D6F" />
+                        <path d="M12 21C12 26.2 15.6 30 20 30C24.4 30 28 26.2 28 21H12Z" fill="#EEF7F3" />
+                        <path d="M20 9C16.8 12.2 16.5 16.6 20 19.5C23.5 16.6 23.2 12.2 20 9Z" fill="#00A859" />
+                    </svg>
+                    <span class="brand-logo__text">
+                        <span class="brand-logo__main" style="color:#ffffff; font-size:1.08rem;">Aarogyam</span>
+                        <span class="brand-logo__sub" style="color:#9fd3ce;">ADMIN CONSOLE</span>
+                    </span>
+                </a>
+            </div>
+
+            <nav aria-label="Admin Navigation" style="padding-bottom:24px;">
+                <div class="admin-nav-group">
+                    <div class="admin-nav-label">Overview</div>
+                    <a class="admin-nav-link @ActiveNav("/admin")" href="/Admin">Dashboard</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/leads")" href="/Admin/Leads">Consultation Leads</a>
+                </div>
+
+                <div class="admin-nav-group">
+                    <div class="admin-nav-label">Clinical Catalog</div>
+                    <a class="admin-nav-link @ActiveNav("/admin/therapies")" href="/Admin/Therapies">Therapies (Panchakarma)</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/treatments")" href="/Admin/Treatments">Treatments &amp; Conditions</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/doctors")" href="/Admin/Doctors">Our Doctors</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/categories")" href="/Admin/Categories">Categories</a>
+                </div>
+
+                <div class="admin-nav-group">
+                    <div class="admin-nav-label">Content &amp; Shop</div>
+                    <a class="admin-nav-link @ActiveNav("/admin/blogs")" href="/Admin/Blogs">Blog Articles (Hi/En)</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/testimonials")" href="/Admin/Testimonials">Testimonials</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/products")" href="/Admin/Products">Ayurvedic Shop</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/faqs")" href="/Admin/Faqs">FAQs Manager</a>
+                </div>
+
+                <div class="admin-nav-group">
+                    <div class="admin-nav-label">Settings &amp; Access</div>
+                    <a class="admin-nav-link @ActiveNav("/admin/settings")" href="/Admin/Settings">Site &amp; Home Settings</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/users")" href="/Admin/Users">Admin Users</a>
+                    <a class="admin-nav-link @ActiveNav("/admin/auth/changepassword")" href="/Admin/Auth/ChangePassword">Change Password</a>
+                </div>
+            </nav>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button type="button" id="adminSidebarToggle" class="icon-btn admin-mobile-toggle" aria-label="Toggle sidebar">&#9776;</button>
+                    <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Live Website &nearr;</a>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div style="text-align:right; line-height:1.2;">
+                        <div style="font-size:0.88rem; font-weight:700;">@adminName</div>
+                        <div style="font-size:0.74rem; color:var(--teal-600); font-weight:700;">@adminRole</div>
+                    </div>
+                    <form method="post" action="/Admin/Auth/Logout" style="margin:0;">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @if (TempData["AdminSuccess"] is string okMsg)
+                {
+                    <div class="admin-alert admin-alert--success">
+                        <span>&#10003; @okMsg</span>
+                    </div>
+                }
+                @if (TempData["AdminError"] is string errMsg)
+                {
+                    <div class="admin-alert admin-alert--error">
+                        <span>&#9888; @errMsg</span>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

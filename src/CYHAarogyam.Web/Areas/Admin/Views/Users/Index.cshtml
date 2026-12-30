@@ -1,0 +1,79 @@
+@model IReadOnlyList<AdminUserDto>
+@{
+    ViewData["Title"] = "Admin Users";
+    var isSuperAdmin = ViewData["IsSuperAdmin"] is true;
+    var currentAdminId = ViewData["CurrentAdminId"] is int id ? id : 0;
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Access Control</span>
+        <h1>Admin &amp; Staff Accounts (@Model.Count)</h1>
+    </div>
+    <a href="/Admin/Auth/ChangePassword" class="btn btn-outline btn-sm">Change My Password</a>
+</div>
+
+<div class="admin-card">
+    <p style="margin:0 0 16px; font-size:0.9rem; color:var(--slate-600);">
+        New staff can register via <code>/Admin/Auth/Register</code> using the Clinic Invite Code configured in <code>appsettings.json</code>.
+        @if (!isSuperAdmin)
+        {
+            <strong> (Only SuperAdmin accounts can modify roles or active status.)</strong>
+        }
+    </p>
+
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Name &amp; Contact</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    @if (isSuperAdmin)
+                    {
+                        <th>Manage Permissions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@user.FullName</strong>
+                            @if (user.Id == currentAdminId)
+                            {
+                                <span class="lang-pill">You</span>
+                            }
+                            <div style="font-size:0.82rem; color:var(--slate-600);">@user.Email @user.PhoneNumber</div>
+                        </td>
+                        <td><span class="duration-pill">@user.Role</span></td>
+                        <td><span class="status-badge @(user.IsActive ? "status-Active" : "status-Inactive")">@(user.IsActive ? "Active" : "Inactive")</span></td>
+                        <td style="font-size:0.82rem; color:var(--slate-500);">
+                            @(user.LastLoginAt.HasValue ? user.LastLoginAt.Value.ToString("dd MMM yyyy HH:mm") : "Never")
+                        </td>
+                        @if (isSuperAdmin)
+                        {
+                            <td>
+                                <form method="post" action="/Admin/Users/Update" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <select name="role" class="form-control" style="padding:5px 8px; font-size:0.82rem; width:auto;">
+                                        <option value="@AdminRoles.SuperAdmin" selected="@(user.Role == AdminRoles.SuperAdmin)">SuperAdmin</option>
+                                        <option value="@AdminRoles.Staff" selected="@(user.Role == AdminRoles.Staff)">Staff</option>
+                                    </select>
+                                    <select name="isActive" class="form-control" style="padding:5px 8px; font-size:0.82rem; width:auto;">
+                                        <option value="true" selected="@user.IsActive">Active</option>
+                                        <option value="false" selected="@(!user.IsActive)">Inactive</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

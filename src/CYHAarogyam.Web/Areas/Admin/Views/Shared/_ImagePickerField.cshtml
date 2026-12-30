@@ -1,0 +1,25 @@
+@model (string CurrentUrl, string SubFolder, IReadOnlyList<string> Presets, string Label)
+@{
+    var previewSrc = string.IsNullOrWhiteSpace(Model.CurrentUrl)
+        ? (Model.Presets.FirstOrDefault() ?? "/favicon.svg")
+        : Model.CurrentUrl;
+}
+<div class="form-group">
+    <label class="form-label">@Model.Label</label>
+    <div style="display:grid; grid-template-columns:120px 1fr; gap:14px; align-items:start;">
+        <img id="imagePreviewImg" class="thumb-preview" src="@previewSrc" alt="Preview" />
+        <div style="display:grid; gap:8px;">
+            <input id="imageUploadInput" type="file" name="imageFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control" style="padding:7px 10px;" />
+            <div class="form-grid-2">
+                <input id="imageUrlInput" type="text" name="ImageUrl" value="@Model.CurrentUrl" class="form-control" placeholder="/images/@Model.SubFolder/..." />
+                <select id="presetImageSelect" class="form-control">
+                    <option value="">-- Or choose built-in SVG --</option>
+                    @foreach (var preset in Model.Presets)
+                    {
+                        <option value="@preset" selected="@(string.Equals(preset, Model.CurrentUrl, StringComparison.OrdinalIgnoreCase))">@System.IO.Path.GetFileName(preset)</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+</div>

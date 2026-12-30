@@ -1,0 +1,61 @@
+@model IReadOnlyList<AdminCategoryDto>
+@{
+    ViewData["Title"] = "Categories";
+    var filterModule = ViewData["FilterModule"] as string;
+    string[] modules = [ModuleTypes.Therapy, ModuleTypes.Treatment, ModuleTypes.Blog, ModuleTypes.Product];
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Catalog Structure</span>
+        <h1>Categories (@Model.Count)</h1>
+    </div>
+    <a href="/Admin/Categories/Edit?module=@(filterModule ?? ModuleTypes.Therapy)" class="btn btn-primary">+ Add Category</a>
+</div>
+
+<div class="filter-pills" style="margin-bottom:20px;">
+    <a class="filter-pill @(string.IsNullOrWhiteSpace(filterModule) ? "is-active" : "")" href="/Admin/Categories">All Modules</a>
+    @foreach (var m in modules)
+    {
+        <a class="filter-pill @(string.Equals(m, filterModule, StringComparison.OrdinalIgnoreCase) ? "is-active" : "")" href="/Admin/Categories?module=@m">@m</a>
+    }
+</div>
+
+<div class="admin-card">
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cat in Model)
+                {
+                    <tr>
+                        <td><span class="duration-pill">@cat.ModuleType</span></td>
+                        <td><strong>@cat.Name</strong></td>
+                        <td><code>@cat.Slug</code></td>
+                        <td>@cat.DisplayOrder</td>
+                        <td><span class="status-badge @(cat.IsActive ? "status-Active" : "status-Inactive")">@(cat.IsActive ? "Active" : "Inactive")</span></td>
+                        <td style="white-space:nowrap;">
+                            <div style="display:flex; gap:8px;">
+                                <a href="/Admin/Categories/Edit/@cat.Id" class="btn btn-outline btn-sm">Edit</a>
+                                <form method="post" action="/Admin/Categories/Delete" onsubmit="return confirm('Delete this category?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@cat.Id" />
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:#b91c1c; border-color:#fecaca;">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,123 @@
+@model AdminLoginDto
+@using CYHAarogyam.Core.Common
+@{
+    Layout = null;
+    var needsSetup = ViewData["NeedsInitialSetup"] is true;
+    var demoSettings = ViewData["DemoSettings"] as AdminDemoSettings;
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login | Aarogyam Shri Ayurveda</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="auth-shell">
+        <section class="auth-brand-pane">
+            <div>
+                <a href="/" class="brand-logo" style="color:#ffffff;">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="11" fill="#2F6D6F" />
+                        <path d="M12 21C12 26.2 15.6 30 20 30C24.4 30 28 26.2 28 21H12Z" fill="#EEF7F3" />
+                        <path d="M20 9C16.8 12.2 16.5 16.6 20 19.5C23.5 16.6 23.2 12.2 20 9Z" fill="#00A859" />
+                    </svg>
+                    <span class="brand-logo__text">
+                        <span class="brand-logo__main" style="color:#ffffff;">Aarogyam</span>
+                        <span class="brand-logo__sub" style="color:#9fd3ce;">SHRI AYURVEDA</span>
+                    </span>
+                </a>
+
+                <p style="margin:36px 0 8px; color:#9fd3ce; font-weight:600;">स्वस्थस्य स्वास्थ्य रक्षणम्</p>
+                <h2 style="margin:0 0 12px; font-size:2.1rem; line-height:1.18;">Clinic &amp; Content Control Center</h2>
+                <p style="margin:0; color:#c8dddd; max-width:460px;">
+                    Manage patient consultation leads, Panchakarma therapies, treatment programs, doctor profiles, bilingual blogs, shop products, and clinic settings from one unified console.
+                </p>
+            </div>
+
+            <div class="auth-highlight-card">
+                <strong style="font-size:0.95rem;">Single Source of Truth</strong>
+                <ul class="auth-feature-list">
+                    <li>&#10003; Real-time sync across Public Website &amp; Mobile REST API</li>
+                    <li>&#10003; 100% Stored-Procedure backed clinic operations</li>
+                    <li>&#10003; Protected patient booking &amp; consultation desk</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="auth-form-pane">
+            <div class="auth-card">
+                <span class="eyebrow">Admin Sign In</span>
+                <h1>Welcome Back</h1>
+                <p style="margin:0 0 22px; font-size:0.92rem; color:var(--slate-600);">Sign in to access the CYHAarogyam management dashboard.</p>
+
+                @if (needsSetup)
+                {
+                    <div class="setup-banner">
+                        <strong>First-Time Setup:</strong> No admin account exists yet.
+                        <a href="/Admin/Auth/Register" style="color:var(--teal-700); font-weight:800; text-decoration:underline;">Create your SuperAdmin account &rarr;</a>
+                    </div>
+                }
+
+                <form method="post" action="/Admin/Auth/Login">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                    <div asp-validation-summary="All" class="alert-error @(ViewData.ModelState.IsValid ? "" : "is-visible")"></div>
+
+                    <div class="form-group">
+                        <label class="form-label" asp-for="Email">Email Address</label>
+                        <input class="form-control" asp-for="Email" type="email" placeholder="admin@aarogyamshriayurveda.com" autocomplete="username" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" asp-for="Password">Password</label>
+                        <div class="password-input-wrap">
+                            <input id="loginPassword" class="form-control" asp-for="Password" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+                            <button type="button" class="password-toggle-btn" data-toggle-password="loginPassword">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-row" style="justify-content:space-between; margin-bottom:14px;">
+                        <label class="checkbox-label">
+                            <input asp-for="RememberMe" type="checkbox" /> Keep me signed in
+                        </label>
+                        <a href="/" style="font-size:0.86rem; color:var(--teal-700); font-weight:600;">&larr; Public Website</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to Admin Panel</button>
+                </form>
+
+                @if (demoSettings?.EnableDemoBypass == true)
+                {
+                    <div class="demo-bypass-card">
+                        <div style="font-size:0.84rem; color:var(--slate-700); margin-bottom:8px;">
+                            <strong>Preview / Sample Login (No Database Needed):</strong><br />
+                            Email: <code>@demoSettings.DemoEmail</code> &bull; Password: <code>@demoSettings.DemoPassword</code>
+                        </div>
+                        <form method="post" action="/Admin/Auth/DemoLogin" style="margin:0;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button type="submit" class="btn btn-gold btn-sm" style="width:100%;">1-Click Demo Admin Login (Bypass DB) &rarr;</button>
+                        </form>
+                    </div>
+                }
+
+                <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-soft); text-align:center; font-size:0.9rem; color:var(--slate-600);">
+                    Need a staff or setup account?
+                    <a href="/Admin/Auth/Register" style="color:var(--teal-700); font-weight:700;">Register here &rarr;</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+</body>
+</html>

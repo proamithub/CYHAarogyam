@@ -1,0 +1,23 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+publish/
+artifacts/
+App_Data/
+wwwroot/uploads/
+
+## Secrets / Local overrides
+appsettings.Local.json
+appsettings.*.Local.json
+*.pfx
+
+## OS / Logs
+.DS_Store
+Thumbs.db
+logs/
+*.log

@@ -1,0 +1,97 @@
+@{
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    string GetSetting(string key, string fallback) =>
+        settings.TryGetValue(key, out var val) && !string.IsNullOrWhiteSpace(val) ? val : fallback;
+
+    var phone = GetSetting("PhoneNumber", "8005252168");
+    var happyPatients = GetSetting("HappyPatientsCount", "10,000+");
+    var yearsPractice = GetSetting("YearsOfPractice", "15+");
+}
+
+<div id="consultationModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="consultationModalTitle">
+    <div class="consultation-modal">
+        <button type="button" id="closeConsultationModal" class="modal-close-btn" aria-label="Close booking dialog">&times;</button>
+
+        <div class="modal-info-panel">
+            <div>
+                <span class="eyebrow">Free Initial Guidance</span>
+                <h3 id="consultationModalTitle">Book Your Free Consultation Now</h3>
+                <p style="margin:0; font-size:0.9rem; color:#4c6469;">
+                    Speak directly with our Ayurvedic care team for Prakriti guidance, Kshar Sutra evaluation, or Panchakarma planning.
+                </p>
+
+                <ul class="modal-trust-list">
+                    <li>&#10003; @happyPatients Happy Patients Treated</li>
+                    <li>&#10003; @yearsPractice Years of Clinical Ayurveda</li>
+                    <li>&#10003; Transparent Itemized Care Plans</li>
+                </ul>
+            </div>
+
+            <div class="next-steps-box">
+                <strong>Next Steps</strong>
+                <ol>
+                    <li>Share your name and phone number</li>
+                    <li>Our clinic coordinator confirms your preferred slot</li>
+                    <li>Consult our Ayurveda physician online or in-clinic</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="modal-form-panel">
+            <div id="modalFormContainer">
+                <div id="modalInterestBanner" style="display:none; margin-bottom:12px; padding:8px 12px; border-radius:8px; background:#eef7f3; color:#245759; font-size:0.84rem; font-weight:700;"></div>
+                <div id="modalFormError" class="alert-error"></div>
+
+                <form id="consultationModalForm" novalidate>
+                    <input type="hidden" id="modalInterestModule" value="" />
+                    <input type="hidden" id="modalInterestTitle" value="" />
+                    <input type="hidden" id="modalPreferredMode" value="In-Person" />
+
+                    <div class="form-group">
+                        <label class="form-label" for="modalFullName">Full Name *</label>
+                        <input id="modalFullName" class="form-control" type="text" placeholder="Enter your full name" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="modalPhoneNumber">Contact Number *</label>
+                        <input id="modalPhoneNumber" class="form-control" type="tel" placeholder="10-digit mobile number" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="modalCity">City (Optional)</label>
+                        <input id="modalCity" class="form-control" type="text" placeholder="e.g., Varanasi" />
+                    </div>
+
+                    <div class="form-group">
+                        <span class="form-label">Preferred Mode</span>
+                        <div class="mode-pills">
+                            <button type="button" class="mode-pill is-selected" data-mode-option="In-Person">In-Person (Clinic)</button>
+                            <button type="button" class="mode-pill" data-mode-option="Online">Online (Phone/Video)</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="modalConcern">Health Concern (Optional)</label>
+                        <textarea id="modalConcern" class="form-control" rows="2" placeholder="Briefly describe symptoms or therapy interest..."></textarea>
+                    </div>
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                        <button type="submit" class="btn btn-primary" style="flex:1;">Book Free Appointment</button>
+                        <a href="tel:@phone" class="btn btn-green">Call Us</a>
+                    </div>
+                </form>
+            </div>
+
+            <div id="modalBookingSuccess" class="booking-success-box">
+                <div style="font-size:2.4rem;">&#127807;</div>
+                <h3 style="margin:6px 0 4px;">Consultation Request Received</h3>
+                <p style="margin:0; font-size:0.9rem; color:#4c6469;">Save your reference code. Our care team will contact you shortly.</p>
+                <div id="modalBookingCode" class="booking-code-pill">CYH-BOOKED</div>
+                <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
+                    <a href="tel:@phone" class="btn btn-green btn-sm">Call Clinic: @phone</a>
+                    <button type="button" id="bookAnotherBtn" class="btn btn-outline btn-sm">Book Another</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

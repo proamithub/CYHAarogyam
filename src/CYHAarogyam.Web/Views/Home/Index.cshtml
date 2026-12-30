@@ -1,0 +1,472 @@
+@model HomeDashboardDto
+@{
+    ViewData["Title"] = "Doctor-Led Ayurveda & Panchakarma Care";
+
+    var sanskrit = Model.GetSetting("SanskritTagline", "स्वस्थस्य स्वास्थ्य रक्षणम्");
+    var heroTitle = Model.GetSetting("HeroHeadline", "Treatment that removes the cause, not just the symptom");
+    var heroSub = Model.GetSetting("HeroSubtitle", "Doctor-led consultation, a treatment plan written for your Prakriti, and therapy rooms run by trained Panchakarma technicians — combining 5,000 years of Ayurvedic wisdom with modern diagnostics.");
+    var phone = Model.GetSetting("PhoneNumber", "8005252168");
+    var whatsapp = Model.GetSetting("WhatsAppNumber", "917309920930");
+    var googleRating = Model.GetSetting("GoogleRating", "4.8");
+    var reviewCount = Model.GetSetting("GoogleReviewCount", "101+");
+    var happyPatients = Model.GetSetting("HappyPatientsCount", "10,000+");
+    var yearsPractice = Model.GetSetting("YearsOfPractice", "15+");
+    var satisfaction = Model.GetSetting("PatientSatisfaction", "95%+");
+    var treatmentsCount = Model.GetSetting("TreatmentsCount", "25+");
+
+    var headlineLead = heroTitle;
+    var headlineAccent = string.Empty;
+    var commaIndex = heroTitle.LastIndexOf(',');
+    if (commaIndex > 0 && commaIndex < heroTitle.Length - 2)
+    {
+        headlineLead = heroTitle[..(commaIndex + 1)];
+        headlineAccent = heroTitle[(commaIndex + 1)..].Trim();
+    }
+    else
+    {
+        var words = heroTitle.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length >= 5)
+        {
+            headlineLead = string.Join(' ', words[..^3]);
+            headlineAccent = string.Join(' ', words[^3..]);
+        }
+    }
+
+    var differences = new[]
+    {
+        ("01", "Personalised Ayurvedic Care", "No generic one-size-fits-all kits. Prescriptions and therapies are matched to your Prakriti and symptom root."),
+        ("02", "Consultation Before Treatment", "Qualified Ayurveda physicians evaluate lab reports, history, and Nadi before recommending any procedure."),
+        ("03", "Therapy Choices Made Clear", "Know exactly whether you need internal medicines, targeted Basti/Shirodhara, or full Panchakarma detox."),
+        ("04", "Diet & Lifestyle That Fit Your Day", "Practical home-cooked Indian meal and routine charts designed around real family schedules."),
+        ("05", "Know Your Plan & Costs", "Transparent per-sitting pricing and itemized care plans shared clearly upfront with zero hidden charges."),
+        ("06", "Support Through Follow-up", "Ongoing check-ins in-clinic or by phone/WhatsApp to track recovery and adjust regimens responsibly.")
+    };
+
+    var processSteps = new[]
+    {
+        ("STEP 01", "Free Consultation", "Share your concern online or by phone. Our coordinator arranges a convenient clinic or remote slot."),
+        ("STEP 02", "Diagnosis & Nadi Pariksha", "Physician reviews your medical history, modern reports, Prakriti, and digestive Agni balance."),
+        ("STEP 03", "Personalised Treatment Plan", "Receive a written roadmap with transparent medicines, Panchakarma therapy count, and diet guidance."),
+        ("STEP 04", "Therapy & Follow-up Care", "Trained therapists perform supervised sessions while doctors track your progress through follow-ups.")
+    };
+}
+
+<!-- 1. Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-grid">
+            <div>
+                <p class="hero-sanskrit">@sanskrit</p>
+                <h1 class="hero-title">
+                    @headlineLead
+                    @if (!string.IsNullOrEmpty(headlineAccent))
+                    {
+                        <span class="accent">@headlineAccent</span>
+                    }
+                </h1>
+                <p class="hero-subtitle">@heroSub</p>
+
+                <div class="hero-trust-strip">
+                    <span class="hero-trust-item">
+                        <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                        <strong>@googleRating</strong> Google reviews
+                    </span>
+                    <span class="hero-trust-sep">|</span>
+                    <span class="hero-trust-item"><strong>@happyPatients</strong> happy patients</span>
+                    <span class="hero-trust-sep">|</span>
+                    <span class="hero-trust-item"><strong>@yearsPractice</strong> years of practice</span>
+                </div>
+
+                <div class="hero-ctas">
+                    <button type="button" class="btn btn-primary" data-open-consultation>Book a therapy</button>
+                    <a href="/treatments" class="btn btn-outline">See what we treat &rarr;</a>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <!-- Panchamahabhuta & Meditation Vector Visual -->
+                <svg class="hero-mandala-svg" viewBox="0 0 460 440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ayurvedic Panchamahabhuta harmony illustration">
+                    <circle cx="230" cy="222" r="142" stroke="#BED6D1" stroke-width="2" stroke-dasharray="6 7" />
+                    <circle cx="230" cy="222" r="102" fill="#FFFFFF" fill-opacity="0.72" />
+
+                    <!-- Soft Lotus Silhouette -->
+                    <path d="M230 132C206 168 206 218 230 258C254 218 254 168 230 132Z" fill="#DCEEE8" />
+                    <path d="M230 256C188 242 162 204 166 162C196 178 218 214 230 256Z" fill="#E4F2ED" />
+                    <path d="M230 256C272 242 298 204 294 162C264 178 242 214 230 256Z" fill="#E4F2ED" />
+                    <path d="M230 260C172 260 144 236 138 208C176 212 206 232 230 260Z" fill="#EEF7F3" />
+                    <path d="M230 260C288 260 316 236 322 208C284 212 254 232 230 260Z" fill="#EEF7F3" />
+
+                    <!-- Meditating Figure -->
+                    <circle cx="230" cy="176" r="18" fill="#F2C6A0" />
+                    <path d="M214 173C216 158 244 158 246 173C242 165 218 165 214 173Z" fill="#1E2F35" />
+                    <path d="M204 214C204 198 256 198 256 214L264 258H196L204 214Z" fill="#F6EFE2" stroke="#D5CBB7" stroke-width="1.5" />
+                    <path d="M180 262C186 244 212 248 230 258C248 248 274 244 280 262C278 274 250 276 230 274C210 276 182 274 180 262Z" fill="#8FB89D" />
+                    <path d="M204 218L188 246L212 252" stroke="#F2C6A0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M256 218L272 246L248 252" stroke="#F2C6A0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+
+                    <!-- 7 Surrounding Element Badges -->
+                    <!-- Top: Vayu / Air -->
+                    <g transform="translate(230,72)">
+                        <circle r="30" fill="#B6E1F8" stroke="#FFFFFF" stroke-width="4" />
+                        <path d="M-12 -4H8C12 -4 12 -10 7 -10M-14 4H12C15 4 15 10 10 10" stroke="#1E5F8A" stroke-width="2.6" stroke-linecap="round" />
+                    </g>
+                    <!-- Top Right: Energy / Ether -->
+                    <g transform="translate(344,126)">
+                        <circle r="30" fill="#234878" stroke="#FFFFFF" stroke-width="4" />
+                        <path d="M0 -12C8 -12 12 -4 12 2C12 10 5 14 -2 14C-9 14 -14 8 -14 0C-14 -7 -8 -11 -2 -9" stroke="#A6CEFF" stroke-width="2.6" stroke-linecap="round" />
+                    </g>
+                    <!-- Mid Right: Botanicals / Herb -->
+                    <g transform="translate(372,248)">
+                        <circle r="30" fill="#B8E3BD" stroke="#FFFFFF" stroke-width="4" />
+                        <path d="M-11 10C-11 -4 -1 -12 12 -12C12 2 2 12 -11 10Z" fill="#2D6B45" />
+                        <path d="M-11 10L9 -9" stroke="#E9F7EC" stroke-width="2" stroke-linecap="round" />
+                    </g>
+                    <!-- Bottom Right: Jala / Water -->
+                    <g transform="translate(298,354)">
+                        <circle r="30" fill="#BBDDF6" stroke="#FFFFFF" stroke-width="4" />
+                        <path d="M0 -14C0 -14 -11 -1 -11 6C-11 12 -6 17 0 17C6 17 11 12 11 6C11 -1 0 -14 0 -14Z" fill="#2270B5" />
+                    </g>
+                    <!-- Bottom Left: Agni / Fire -->
+                    <g transform="translate(162,354)">
+                        <circle r="30" fill="#FDE1A9" stroke="#FFFFFF" stroke-width="4" />
+                        <path d="M0 -15C6 -6 11 -1 11 6C11 12 6 17 0 17C-6 17 -11 12 -11 6C-11 0 -6 -5 -3 -9C-2 -5 1 -4 0 -15Z" fill="#E86424" />
+                    </g>
+                    <!-- Mid Left: Prithvi / Earth -->
+                    <g transform="translate(88,248)">
+                        <circle r="30" fill="#DFC9B4" stroke="#FFFFFF" stroke-width="4" />
+                        <path d="M-16 11L-4 -8L4 3L9 -4L17 11H-16Z" fill="#7D5C43" />
+                    </g>
+                    <!-- Top Left: Akasha / Cosmos -->
+                    <g transform="translate(116,126)">
+                        <circle r="30" fill="#1E2C48" stroke="#FFFFFF" stroke-width="4" />
+                        <path d="M-3 -11C-10 -9 -14 -2 -12 5C-10 11 -3 15 4 13C8 12 11 9 13 5C7 8 0 5 -2 -1C-3 -5 -3 -8 -3 -11Z" fill="#DCE9FF" />
+                        <circle cx="9" cy="-8" r="2" fill="#9BBDF9" />
+                        <circle cx="12" cy="0" r="1.4" fill="#DCE9FF" />
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Dark Stats Strip -->
+<section class="stats-strip" aria-label="Clinic trust metrics">
+    <div class="container">
+        <div class="stats-grid">
+            <div>
+                <div class="stat-value"><span style="color:#f59e0b;">&#9733;</span> @reviewCount</div>
+                <div class="stat-label">Verified Google Reviews</div>
+            </div>
+            <div>
+                <div class="stat-value">@satisfaction</div>
+                <div class="stat-label">Patient Satisfaction</div>
+            </div>
+            <div>
+                <div class="stat-value">@yearsPractice Years</div>
+                <div class="stat-label">Clinical Ayurveda Practice</div>
+            </div>
+            <div>
+                <div class="stat-value">@treatmentsCount</div>
+                <div class="stat-label">Specialized Programs</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Our Treatments ("Top Treatments") -->
+<section class="section-pad">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Our Treatments</span>
+                <h2 class="section-title">Top Clinical <span class="accent">Treatments</span></h2>
+                <p class="section-subtitle">Doctor-diagnosed Ayurvedic care addressing root causes across ano-rectal, liver, digestive, and joint health.</p>
+            </div>
+            <a href="/treatments" class="btn btn-outline">View All Treatments &rarr;</a>
+        </div>
+
+        @if (Model.TopTreatments.Count == 0)
+        {
+            <div class="empty-state-box">
+                <h3>No treatments published yet</h3>
+                <p style="color:var(--slate-600);">Add clinical treatments from the Admin Panel or attach your database.</p>
+            </div>
+        }
+        else
+        {
+            <div class="treatments-grid" data-reveal>
+                @foreach (var item in Model.TopTreatments)
+                {
+                    <article class="treatment-card">
+                        <img class="card-thumb" src="@(item.ImageUrl ?? "/images/treatments/piles.svg")" alt="@item.Title" loading="lazy" />
+                        <div class="card-body">
+                            <span class="card-category">@item.CategoryName</span>
+                            <h3 class="card-title">@item.Title</h3>
+                            <p class="card-text">@item.ShortSummary</p>
+                            <a class="card-footer-link" href="/treatments/@item.Slug">
+                                <span>Learn more</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 4. Classical Panchakarma ("Therapies we perform daily") -->
+<section class="section-pad section-muted">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Classical Panchakarma</span>
+                <h2 class="section-title">Therapies we perform <span class="accent">daily</span></h2>
+                <p class="section-subtitle">Transparent per-sitting fees and calm clinical rooms staffed by trained male and female technicians.</p>
+            </div>
+            <div class="carousel-controls">
+                <button type="button" class="icon-btn" data-carousel-prev data-carousel-target="therapyCarouselTrack" aria-label="Scroll therapies left">&larr;</button>
+                <button type="button" class="icon-btn" data-carousel-next data-carousel-target="therapyCarouselTrack" aria-label="Scroll therapies right">&rarr;</button>
+            </div>
+        </div>
+
+        <div id="therapyCarouselTrack" class="carousel-track">
+            @foreach (var therapy in Model.DailyTherapies)
+            {
+                <article class="therapy-slide-card">
+                    <img class="card-thumb" src="@(therapy.ImageUrl ?? "/images/therapies/abhyanga.svg")" alt="@therapy.Title" loading="lazy" />
+                    <div class="card-body">
+                        <div class="therapy-meta-row">
+                            <span class="duration-pill">@therapy.DurationText</span>
+                            <span class="price-tag">&#8377;@therapy.PricePerSitting.ToString("N0") <span>/ sitting</span></span>
+                        </div>
+                        <h3 class="card-title">@therapy.Title</h3>
+                        <p class="card-text">@therapy.ShortSummary</p>
+                        <div class="therapy-card-actions">
+                            <button type="button"
+                                    class="btn btn-primary btn-sm"
+                                    style="flex:1;"
+                                    data-open-consultation
+                                    data-interest-module="Therapy"
+                                    data-interest-title="@therapy.Title">
+                                Book Now
+                            </button>
+                            <a href="/therapies/@therapy.Slug" class="btn btn-outline btn-sm">Details</a>
+                        </div>
+                    </div>
+                </article>
+            }
+
+            <a href="/therapies" class="view-all-slide-card">
+                <div>
+                    <span class="eyebrow" style="color:#f3d79b;">Full Catalog</span>
+                    <h3 style="margin:6px 0 10px; font-size:1.35rem;">Explore Every Panchakarma &amp; External Therapy</h3>
+                    <p style="margin:0; font-size:0.9rem; color:#d8e4db;">Filter by Panchakarma, Spine &amp; Joint, Head/ENT, or External Ayurveda.</p>
+                </div>
+                <span class="btn btn-light" style="align-self:flex-start;">View all therapies &rarr;</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 4B. Interactive Tridosha & Prakriti Self-Check -->
+<partial name="_DoshaExplorerSection" />
+
+<!-- 5. Why Patients Choose Us ("The Aarogyam Shri Difference") -->
+<section class="section-pad">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Why Patients Choose Us</span>
+                <h2 class="section-title">The <span class="accent">Aarogyam Shri</span> Difference</h2>
+            </div>
+        </div>
+
+        <div class="difference-layout">
+            <div class="difference-anchor-card">
+                <div>
+                    <span class="eyebrow" style="color:#9fd3ce;">Doctor-Led Care</span>
+                    <h3>Classical Ayurveda grounded in diagnosis, never shortcuts.</h3>
+                    <p>Every patient starts with a real physician conversation, review of existing reports, and clear guidance on whether therapies are truly needed.</p>
+                </div>
+                <div>
+                    <a href="/consultation" class="btn btn-light">Talk to an Ayurvedic doctor &rarr;</a>
+                </div>
+            </div>
+
+            <div class="difference-grid">
+                @foreach (var (num, title, desc) in differences)
+                {
+                    <div class="diff-item-card">
+                        <span class="diff-number">@num</span>
+                        <h4>@title</h4>
+                        <p>@desc</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. Google Reviews Carousel -->
+<section class="section-pad section-muted">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Patient Stories</span>
+                <h2 class="section-title"><span class="stars">&#9733;</span> @googleRating Verified <span class="accent">Google Reviews</span></h2>
+                <p class="section-subtitle">Real experiences from patients treated for piles, fistula (Kshar Sutra), liver care, and Panchakarma.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="carousel-controls">
+                    <button type="button" class="icon-btn" data-carousel-prev data-carousel-target="reviewCarouselTrack" aria-label="Scroll reviews left">&larr;</button>
+                    <button type="button" class="icon-btn" data-carousel-next data-carousel-target="reviewCarouselTrack" aria-label="Scroll reviews right">&rarr;</button>
+                </div>
+                <a href="/testimonials" class="btn btn-outline btn-sm">View all</a>
+            </div>
+        </div>
+
+        <div id="reviewCarouselTrack" class="carousel-track">
+            @foreach (var review in Model.Testimonials)
+            {
+                var initial = string.IsNullOrWhiteSpace(review.PatientName) ? "P" : review.PatientName.Trim()[0].ToString().ToUpperInvariant();
+                <article class="review-slide-card">
+                    <div>
+                        <div style="display:flex; align-items:center; justify-content:space-between;">
+                            <span class="stars" aria-label="@review.Rating out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                            <span style="font-size:0.76rem; font-weight:700; color:#4c6469;">@review.SourcePlatform</span>
+                        </div>
+                        <p class="review-quote">&ldquo;@review.ReviewText&rdquo;</p>
+                    </div>
+                    <div class="reviewer-row">
+                        <div class="reviewer-avatar">@initial</div>
+                        <div>
+                            <div style="font-weight:700; font-size:0.92rem;">@review.PatientName</div>
+                            <div style="font-size:0.78rem; color:#4c6469;">@(review.ConditionTreated ?? "Ayurvedic Care") &bull; @(review.ReviewDateLabel ?? "Verified")</div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 7. Knowledge Center ("Latest Ayurvedic Insights") -->
+<section class="section-pad">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Knowledge Center</span>
+                <h2 class="section-title">Latest Ayurvedic <span class="accent">Insights</span></h2>
+                <p class="section-subtitle">Practical bilingual (Hindi &amp; English) patient guides on Tridosha balance, digestion, and clinical treatments.</p>
+            </div>
+            <a href="/blog" class="btn btn-outline">Read All Articles &rarr;</a>
+        </div>
+
+        <div class="blogs-grid">
+            @foreach (var post in Model.LatestBlogs)
+            {
+                <article class="treatment-card">
+                    <img class="card-thumb" src="@(post.ImageUrl ?? "/images/blog/wellness.svg")" alt="@post.Title" loading="lazy" />
+                    <div class="card-body">
+                        <div class="blog-meta-row">
+                            <span class="lang-pill">@(post.LanguageCode == "hi" ? "हिंदी लेख" : "English")</span>
+                            <span>@post.PublishedDate.ToString("dd MMM yyyy") &bull; @post.ReadMinutes min read</span>
+                        </div>
+                        <h3 class="card-title">@post.Title</h3>
+                        <p class="card-text">@post.Excerpt</p>
+                        <a class="card-footer-link" href="/blog/@post.Slug">
+                            <span>Read article</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 8. Our Process ("How treatment actually proceeds") -->
+<section class="section-pad section-muted">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="eyebrow">Our Process</span>
+                <h2 class="section-title">How treatment <span class="accent">actually proceeds</span></h2>
+            </div>
+        </div>
+
+        <div class="process-grid">
+            @foreach (var (stepNo, stepTitle, stepDesc) in processSteps)
+            {
+                <div class="process-step-card">
+                    <span class="step-badge">@stepNo</span>
+                    <h3>@stepTitle</h3>
+                    <p>@stepDesc</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 9. Frequently Asked Questions -->
+<section class="section-pad">
+    <div class="container">
+        <div class="faq-wrap">
+            <div style="text-align:center; margin-bottom:34px;">
+                <span class="eyebrow">Frequently Asked Questions</span>
+                <h2 class="section-title">Got <span class="accent">Questions?</span></h2>
+                <p class="section-subtitle" style="margin:10px auto 0;">Clear answers about consultations, Panchakarma vs massage, Kshar Sutra, pricing, and follow-up support.</p>
+            </div>
+
+            <div class="faq-list">
+                @for (var i = 0; i < Model.Faqs.Count; i++)
+                {
+                    var faq = Model.Faqs[i];
+                    var hiddenClass = i >= 8 ? "is-hidden-faq" : "";
+                    var openClass = i == 0 ? "is-open" : "";
+                    <div class="faq-item @hiddenClass @openClass">
+                        <button type="button" class="faq-trigger" aria-expanded="@(i == 0 ? "true" : "false")">
+                            <span>@faq.Question</span>
+                            <span class="faq-chevron" aria-hidden="true">&#9662;</span>
+                        </button>
+                        <div class="faq-panel">@faq.Answer</div>
+                    </div>
+                }
+            </div>
+
+            @if (Model.Faqs.Count > 8)
+            {
+                <div class="faq-toggle-wrap">
+                    <button type="button" id="toggleAllFaqsBtn" class="btn btn-outline" data-expanded="false">
+                        Show all @Model.Faqs.Count questions
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- 10. Bottom CTA Banner -->
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="cta-banner">
+            <span class="eyebrow" style="color:#9fd3ce;">Start Your Journey</span>
+            <h2>Ready to Experience the Power of Ayurveda?</h2>
+            <p>Book a free initial guidance consultation or speak with our Varanasi clinic care team today.</p>
+
+            <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-light" data-open-consultation>Book Free Consultation</button>
+                <a href="tel:@phone" class="btn btn-green">Call: @phone</a>
+                <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="background:transparent; color:#ffffff; border-color:rgba(255,255,255,0.35);">WhatsApp Clinic</a>
+            </div>
+
+            <div class="cta-checks">
+                <span>&#10003; No booking fees</span>
+                <span>&#10003; Online &amp; in-person</span>
+                <span>&#10003; Expert Ayurvedic doctors</span>
+                <span>&#10003; Personalized treatment plans</span>
+            </div>
+        </div>
+    </div>
+</section>

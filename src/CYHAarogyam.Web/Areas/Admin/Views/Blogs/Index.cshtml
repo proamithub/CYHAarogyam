@@ -1,0 +1,80 @@
+@model IReadOnlyList<AdminBlogListItemDto>
+@{
+    ViewData["Title"] = "Manage Blogs";
+    var search = ViewData["SearchTerm"] as string;
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">The Aarogyam Journal</span>
+        <h1>Blog Articles (@Model.Count)</h1>
+    </div>
+    <a href="/Admin/Blogs/Edit" class="btn btn-primary">+ Write Article</a>
+</div>
+
+<div class="admin-card">
+    <form method="get" action="/Admin/Blogs" class="filter-search-form">
+        <input type="search" name="search" value="@search" class="filter-search-input" placeholder="Search articles by title, author, or topic..." />
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a href="/Admin/Blogs" class="btn btn-outline btn-sm">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Article</th>
+                    <th>Language / Topic</th>
+                    <th>Author &amp; Date</th>
+                    <th>Placements</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img src="@(item.ImageUrl ?? "/images/blog/wellness.svg")" alt="@item.Title" style="width:52px; height:36px; border-radius:8px; object-fit:cover;" />
+                                <div>
+                                    <strong>@item.Title</strong>
+                                    <div style="font-size:0.78rem; color:var(--slate-500);">/@item.Slug</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="lang-pill">@(item.LanguageCode == "hi" ? "हिंदी" : "English")</span>
+                            <div style="font-size:0.82rem; color:var(--slate-600); margin-top:4px;">@item.CategoryName</div>
+                        </td>
+                        <td style="font-size:0.84rem;">
+                            <div>@item.AuthorName</div>
+                            <div style="color:var(--slate-500);">@item.PublishedDate.ToString("dd MMM yyyy") &bull; @item.ReadMinutes min</div>
+                        </td>
+                        <td style="font-size:0.82rem;">
+                            @if (item.IsEditorsPick) { <span class="duration-pill">Editor's Pick</span> }
+                            @if (item.IsFeaturedHome) { <span class="duration-pill">Home Page</span> }
+                        </td>
+                        <td><span class="status-badge @(item.IsActive ? "status-Active" : "status-Inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                        <td style="white-space:nowrap;">
+                            <div style="display:flex; gap:8px;">
+                                <a href="/Admin/Blogs/Edit/@item.Id" class="btn btn-outline btn-sm">Edit</a>
+                                <form method="post" action="/Admin/Blogs/Delete" onsubmit="return confirm('Delete this blog article?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:#b91c1c; border-color:#fecaca;">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

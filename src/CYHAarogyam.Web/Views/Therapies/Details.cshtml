@@ -1,0 +1,139 @@
+@model TherapyDetailPageDto
+@{
+    var t = Model.Therapy;
+    ViewData["Title"] = t.Title;
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new();
+    var phone = settings.TryGetValue("PhoneNumber", out var ph) ? ph : "8005252168";
+    var whatsapp = settings.TryGetValue("WhatsAppNumber", out var wa) ? wa : "917309920930";
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span>
+            <a href="/therapies">Therapies</a> <span>/</span>
+            <span>@t.Title</span>
+        </div>
+
+        <div class="detail-hero-grid">
+            <div>
+                <span class="eyebrow">@t.CategoryName</span>
+                <h1>@t.Title</h1>
+                <p>@t.ShortSummary</p>
+
+                <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:20px; align-items:center;">
+                    <span class="duration-pill" style="font-size:0.86rem; padding:6px 14px;">Duration: @t.DurationText</span>
+                    <span class="price-tag" style="font-size:1.35rem;">&#8377;@t.PricePerSitting.ToString("N0") <span>/ sitting</span></span>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;">
+                    <button type="button"
+                            class="btn btn-primary"
+                            data-open-consultation
+                            data-interest-module="Therapy"
+                            data-interest-title="@t.Title">
+                        Book This Therapy
+                    </button>
+                    <a href="tel:@phone" class="btn btn-green">Call: @phone</a>
+                    <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">WhatsApp</a>
+                </div>
+            </div>
+
+            <div class="detail-summary-card" style="padding:14px;">
+                <img src="@(t.ImageUrl ?? "/images/therapies/abhyanga.svg")" alt="@t.Title" style="width:100%; border-radius:14px;" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="detail-content-grid">
+            <div>
+                <div class="detail-section-card">
+                    <h2>About This Therapy</h2>
+                    <p style="margin:0; color:var(--slate-700);">@t.Description</p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(t.HowItIsDone))
+                {
+                    <div class="detail-section-card">
+                        <h3>How It Is Performed</h3>
+                        <p style="margin:0; color:var(--slate-700);">@t.HowItIsDone</p>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(t.Suitability))
+                {
+                    <div class="detail-section-card">
+                        <h3>Who It Suits Best</h3>
+                        <p style="margin:0; color:var(--slate-700);">@t.Suitability</p>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(t.Precautions))
+                {
+                    <div class="medical-note-box">
+                        <strong>Precautions &amp; Clinical Screening:</strong> @t.Precautions
+                    </div>
+                }
+            </div>
+
+            <aside>
+                @if (t.BenefitList.Count > 0)
+                {
+                    <div class="detail-section-card">
+                        <h3>Key Benefits</h3>
+                        <ul class="benefit-list">
+                            @foreach (var benefit in t.BenefitList)
+                            {
+                                <li>@benefit</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <div class="detail-section-card" style="background:var(--slate-950); color:#ffffff;">
+                    <h3 style="color:#ffffff;">Ready for Physician Guidance?</h3>
+                    <p style="color:#c5d9db; font-size:0.9rem;">Our doctors verify suitability, medicated oil choice, and ideal sitting count for your Prakriti.</p>
+                    <button type="button"
+                            class="btn btn-light"
+                            style="width:100%;"
+                            data-open-consultation
+                            data-interest-module="Therapy"
+                            data-interest-title="@t.Title">
+                        Schedule Free Consultation
+                    </button>
+                </div>
+            </aside>
+        </div>
+
+        @if (Model.RelatedTherapies.Count > 0)
+        {
+            <div style="margin-top:46px;">
+                <h2 class="section-title" style="margin-bottom:22px;">Related <span class="accent">Therapies</span></h2>
+                <div class="catalog-grid">
+                    @foreach (var rel in Model.RelatedTherapies)
+                    {
+                        <article class="treatment-card">
+                            <img class="card-thumb" src="@(rel.ImageUrl ?? "/images/therapies/abhyanga.svg")" alt="@rel.Title" loading="lazy" />
+                            <div class="card-body">
+                                <div class="therapy-meta-row">
+                                    <span class="duration-pill">@rel.DurationText</span>
+                                    <span class="price-tag">&#8377;@rel.PricePerSitting.ToString("N0")</span>
+                                </div>
+                                <h3 class="card-title">@rel.Title</h3>
+                                <p class="card-text">@rel.ShortSummary</p>
+                                <a class="card-footer-link" href="/therapies/@rel.Slug">
+                                    <span>View details</span> <span>&rarr;</span>
+                                </a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </div>
+        }
+
+        <partial name="_ModuleFaqSection" model="Model.Faqs" />
+    </div>
+</section>

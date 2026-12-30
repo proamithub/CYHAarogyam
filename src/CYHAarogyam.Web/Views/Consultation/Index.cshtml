@@ -1,0 +1,130 @@
+@model ConsultationPageViewModel
+@{
+    ViewData["Title"] = "Book Ayurvedic Consultation";
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new();
+    string GetSetting(string key, string fallback) =>
+        settings.TryGetValue(key, out var val) && !string.IsNullOrWhiteSpace(val) ? val : fallback;
+
+    var phone = GetSetting("PhoneNumber", "8005252168");
+    var whatsapp = GetSetting("WhatsAppNumber", "917309920930");
+    var address = GetSetting("Address", "Plot No. 146/2, Samne Ghat, Lanka Main Road, near BHU Trauma Centre, Varanasi, Uttar Pradesh, India");
+    var hours = GetSetting("ClinicHours", "Daily, 9:00 am – 7:00 pm");
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span> <span>Consultation</span>
+        </div>
+        <span class="eyebrow">Doctor-Led Guidance</span>
+        <h1>Book Your <span style="color:var(--teal-500);">Ayurvedic Consultation</span></h1>
+        <p>Schedule an in-clinic visit in Varanasi or an online phone/video consultation with our specialists.</p>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="consultation-split-page">
+            <div class="detail-section-card" style="background:var(--parchment); border-color:#e8e2bf;">
+                <h2 style="margin-bottom:12px;">Clinic Visit &amp; Helpline</h2>
+                <p style="color:var(--slate-700); font-size:0.93rem;">
+                    Our care coordinator confirms every request and guides you on which recent reports (blood work, ultrasound, or prescriptions) to keep handy.
+                </p>
+
+                <ul class="benefit-list" style="margin:18px 0;">
+                    <li>No hidden booking charges</li>
+                    <li>Available both In-Person (Varanasi) &amp; Online</li>
+                    <li>Transparent itemized medicine &amp; therapy estimates</li>
+                </ul>
+
+                <div style="border-top:1px solid #dfd7b1; padding-top:16px; font-size:0.9rem; color:var(--slate-700); display:grid; gap:8px;">
+                    <div><strong>Hours:</strong> @hours</div>
+                    <div><strong>Phone:</strong> <a href="tel:@phone" style="color:var(--teal-700); font-weight:700;">+91-@phone</a></div>
+                    <div><strong>Address:</strong> @address</div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+                    <a href="tel:@phone" class="btn btn-green btn-sm">Call Clinic</a>
+                    <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp Us</a>
+                </div>
+            </div>
+
+            <div class="detail-section-card">
+                @if (Model.CreatedBooking is not null)
+                {
+                    <div style="text-align:center; padding:20px 10px;">
+                        <div style="font-size:2.6rem;">&#127807;</div>
+                        <h2>Consultation Request Confirmed</h2>
+                        <p style="color:var(--slate-600);">Thank you, <strong>@Model.CreatedBooking.FullName</strong>. Save your booking reference code below:</p>
+                        <div class="booking-code-pill">@Model.CreatedBooking.BookingCode</div>
+                        <p style="font-size:0.88rem; color:var(--slate-600);">Mode: <strong>@Model.CreatedBooking.PreferredMode</strong> &bull; Status: <strong>@Model.CreatedBooking.Status</strong></p>
+                        <div style="margin-top:20px; display:flex; gap:12px; justify-content:center;">
+                            <a href="/consultation" class="btn btn-outline btn-sm">Book Another</a>
+                            <a href="/" class="btn btn-primary btn-sm">Back to Home</a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <h2 style="margin-bottom:16px;">Request an Appointment</h2>
+                    <form method="post" action="/consultation">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Form.InterestModule" />
+                        <input type="hidden" asp-for="Form.InterestTitle" />
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Form.InterestTitle))
+                        {
+                            <div style="margin-bottom:14px; padding:10px 14px; border-radius:10px; background:var(--teal-50); color:var(--teal-700); font-weight:700; font-size:0.88rem;">
+                                Consultation Topic: @Model.Form.InterestTitle
+                            </div>
+                        }
+
+                        <div asp-validation-summary="All" style="color:#991b1b; font-size:0.86rem; margin-bottom:12px;"></div>
+
+                        <div class="form-group">
+                            <label class="form-label" asp-for="Form.FullName">Full Name *</label>
+                            <input class="form-control" asp-for="Form.FullName" placeholder="Enter your full name" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" asp-for="Form.PhoneNumber">Contact Number *</label>
+                            <input class="form-control" asp-for="Form.PhoneNumber" placeholder="10-digit mobile number" required />
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                            <div class="form-group">
+                                <label class="form-label" asp-for="Form.Email">Email (Optional)</label>
+                                <input class="form-control" asp-for="Form.Email" placeholder="you@example.com" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" asp-for="Form.City">City</label>
+                                <input class="form-control" asp-for="Form.City" placeholder="e.g., Varanasi" />
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                            <div class="form-group">
+                                <label class="form-label" asp-for="Form.PreferredMode">Preferred Mode</label>
+                                <select class="form-control" asp-for="Form.PreferredMode">
+                                    <option value="In-Person">In-Person (Clinic)</option>
+                                    <option value="Online">Online (Phone / Video)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" asp-for="Form.PreferredDate">Preferred Date</label>
+                                <input class="form-control" asp-for="Form.PreferredDate" type="date" />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" asp-for="Form.HealthConcern">Symptoms / Health Concern</label>
+                            <textarea class="form-control" asp-for="Form.HealthConcern" rows="3" placeholder="Share key symptoms, duration, or therapy interest..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Appointment Request</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</section>

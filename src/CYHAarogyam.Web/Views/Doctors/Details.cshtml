@@ -1,0 +1,76 @@
+@model DoctorDto
+@{
+    ViewData["Title"] = Model.FullName;
+    var settings = ViewData["SiteSettings"] as Dictionary<string, string> ?? new();
+    var phone = settings.TryGetValue("PhoneNumber", out var ph) ? ph : "8005252168";
+    var whatsapp = settings.TryGetValue("WhatsAppNumber", out var wa) ? wa : "917309920930";
+}
+
+<section class="page-hero">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a> <span>/</span>
+            <a href="/doctors">Our Doctors</a> <span>/</span>
+            <span>@Model.FullName</span>
+        </div>
+
+        <div class="detail-hero-grid">
+            <div>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+                    <span class="duration-pill">@Model.ExperienceYears+ Years Experience</span>
+                    <span class="lang-pill">@Model.City</span>
+                </div>
+                <h1>@Model.FullName</h1>
+                <div style="font-size:1.05rem; font-weight:700; color:var(--teal-700); margin-bottom:8px;">@Model.Qualification</div>
+                <p>@Model.Specialization</p>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:22px;">
+                    <button type="button"
+                            class="btn btn-primary"
+                            data-open-consultation
+                            data-interest-module="Doctor"
+                            data-interest-title="@Model.FullName">
+                        Book Consultation with Doctor
+                    </button>
+                    <a href="tel:@phone" class="btn btn-green">Call: @phone</a>
+                    <a href="https://wa.me/@whatsapp" target="_blank" rel="noopener noreferrer" class="btn btn-outline">WhatsApp Clinic</a>
+                </div>
+            </div>
+
+            <div class="detail-summary-card" style="padding:14px;">
+                <img src="@(Model.PhotoUrl ?? "/images/doctors/doctor-male.svg")" alt="@Model.FullName" style="width:100%; border-radius:14px;" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-pad--tight">
+    <div class="container">
+        <div class="detail-content-grid">
+            <div>
+                <div class="detail-section-card">
+                    <h2>Clinical Background &amp; Expertise</h2>
+                    <p style="margin:0; color:var(--slate-700);">@(string.IsNullOrWhiteSpace(Model.Bio) ? Model.Specialization : Model.Bio)</p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ConsultationTiming))
+                {
+                    <div class="detail-section-card">
+                        <h3>Consultation Timings</h3>
+                        <p style="margin:0; color:var(--slate-700);">@Model.ConsultationTiming &bull; @Model.City</p>
+                    </div>
+                }
+            </div>
+
+            <aside>
+                <div class="detail-section-card ayurvedic-dark-card" style="color:#ffffff;">
+                    <h3 style="color:#ffffff;">Schedule Your Visit</h3>
+                    <p style="color:#dce8dc; font-size:0.9rem;">Available for both in-clinic evaluation in @Model.City and remote phone/video guidance.</p>
+                    <a href="/consultation?module=Doctor&interest=@Uri.EscapeDataString(Model.FullName)" class="btn btn-gold" style="width:100%;">
+                        Book Appointment &rarr;
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

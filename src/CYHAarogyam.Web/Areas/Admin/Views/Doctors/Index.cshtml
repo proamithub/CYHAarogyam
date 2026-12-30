@@ -1,0 +1,62 @@
+@model IReadOnlyList<DoctorDto>
+@{
+    ViewData["Title"] = "Manage Doctors";
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Physician Directory</span>
+        <h1>Our Doctors (@Model.Count)</h1>
+    </div>
+    <a href="/Admin/Doctors/Edit" class="btn btn-primary">+ Add Doctor</a>
+</div>
+
+<div class="admin-card">
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Qualification &amp; Speciality</th>
+                    <th>City / Exp</th>
+                    <th>Timings</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var doc in Model)
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img src="@(doc.PhotoUrl ?? "/images/doctors/doctor-male.svg")" alt="@doc.FullName" style="width:46px; height:46px; border-radius:10px; object-fit:cover;" />
+                                <div>
+                                    <strong>@doc.FullName</strong>
+                                    <div style="font-size:0.78rem; color:var(--slate-500);">/@doc.Slug</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight:600; color:var(--teal-700);">@doc.Qualification</div>
+                            <div style="font-size:0.84rem; color:var(--slate-600);">@doc.Specialization</div>
+                        </td>
+                        <td style="white-space:nowrap;">@doc.City &bull; @doc.ExperienceYears+ yrs</td>
+                        <td style="font-size:0.82rem; color:var(--slate-600);">@(doc.ConsultationTiming ?? "—")</td>
+                        <td><span class="status-badge @(doc.IsActive ? "status-Active" : "status-Inactive")">@(doc.IsActive ? "Active" : "Inactive")</span></td>
+                        <td style="white-space:nowrap;">
+                            <div style="display:flex; gap:8px;">
+                                <a href="/Admin/Doctors/Edit/@doc.Id" class="btn btn-outline btn-sm">Edit</a>
+                                <form method="post" action="/Admin/Doctors/Delete" onsubmit="return confirm('Delete this doctor profile?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@doc.Id" />
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:#b91c1c; border-color:#fecaca;">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

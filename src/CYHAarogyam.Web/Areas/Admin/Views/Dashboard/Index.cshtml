@@ -1,0 +1,177 @@
+@model AdminDashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
+    var s = Model.Stats;
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Clinic Control Center</span>
+        <h1>Dashboard Overview</h1>
+    </div>
+    <span style="font-size:0.86rem; color:var(--slate-600);">All edits reflect live on Website &amp; Mobile REST API</span>
+</div>
+
+<div class="quick-actions-row">
+    <a href="/Admin/Therapies/Edit" class="btn btn-primary btn-sm">+ Add Therapy</a>
+    <a href="/Admin/Treatments/Edit" class="btn btn-primary btn-sm">+ Add Treatment</a>
+    <a href="/Admin/Blogs/Edit" class="btn btn-outline btn-sm">+ Write Blog</a>
+    <a href="/Admin/Doctors/Edit" class="btn btn-outline btn-sm">+ Add Doctor</a>
+    <a href="/Admin/Products/Edit" class="btn btn-outline btn-sm">+ Add Product</a>
+    <a href="/Admin/Settings" class="btn btn-outline btn-sm">Edit Home &amp; Clinic Settings</a>
+</div>
+
+<div class="kpi-grid">
+    <a href="/Admin/Leads?status=Pending" class="kpi-card kpi-card--accent">
+        <span style="font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#bfe2de;">Pending Consultations</span>
+        <div class="kpi-value">@s.PendingLeads</div>
+        <div class="kpi-meta">@s.TodayLeads today &bull; @s.TotalLeads total (@s.MobileLeads Mobile App)</div>
+    </a>
+
+    <a href="/Admin/Therapies" class="kpi-card">
+        <span class="card-category" style="margin:0;">Therapies (Panchakarma)</span>
+        <div class="kpi-value">@s.ActiveTherapies <span style="font-size:0.95rem; font-weight:600; color:var(--slate-500);">/ @s.TotalTherapies</span></div>
+        <div class="kpi-meta" style="color:var(--slate-600);">Active clinical &amp; external therapies</div>
+    </a>
+
+    <a href="/Admin/Treatments" class="kpi-card">
+        <span class="card-category" style="margin:0;">Treatments &amp; Programs</span>
+        <div class="kpi-value">@s.ActiveTreatments <span style="font-size:0.95rem; font-weight:600; color:var(--slate-500);">/ @s.TotalTreatments</span></div>
+        <div class="kpi-meta" style="color:var(--slate-600);">Clinical care programs live</div>
+    </a>
+
+    <a href="/Admin/Doctors" class="kpi-card">
+        <span class="card-category" style="margin:0;">Specialist Doctors</span>
+        <div class="kpi-value">@s.ActiveDoctors</div>
+        <div class="kpi-meta" style="color:var(--slate-600);">Active physician profiles</div>
+    </a>
+
+    <a href="/Admin/Blogs" class="kpi-card">
+        <span class="card-category" style="margin:0;">Journal Articles</span>
+        <div class="kpi-value">@s.ActiveBlogs</div>
+        <div class="kpi-meta" style="color:var(--slate-600);">@s.HindiBlogs in हिंदी &bull; @(s.ActiveBlogs - s.HindiBlogs) in English</div>
+    </a>
+
+    <a href="/Admin/Products" class="kpi-card">
+        <span class="card-category" style="margin:0;">Shop Formulations</span>
+        <div class="kpi-value">@s.ActiveProducts</div>
+        <div class="kpi-meta" style="color:var(--slate-600);">Active Ayurvedic products</div>
+    </a>
+
+    <a href="/Admin/Testimonials" class="kpi-card">
+        <span class="card-category" style="margin:0;">Patient Reviews</span>
+        <div class="kpi-value">@s.ActiveTestimonials</div>
+        <div class="kpi-meta" style="color:var(--slate-600);">Synced on Home &amp; Testimonials</div>
+    </a>
+
+    <a href="/Admin/Faqs" class="kpi-card">
+        <span class="card-category" style="margin:0;">FAQs &amp; Categories</span>
+        <div class="kpi-value">@s.ActiveFaqs</div>
+        <div class="kpi-meta" style="color:var(--slate-600);">@s.ActiveCategories categories &bull; @s.ActiveAdmins active admins</div>
+    </a>
+</div>
+
+@{
+    var totalLeadsSafe = Math.Max(1, s.TotalLeads);
+    var pendingPct = (int)Math.Round((double)s.PendingLeads * 100 / totalLeadsSafe);
+    var confirmedPct = (int)Math.Round((double)s.ConfirmedLeads * 100 / totalLeadsSafe);
+    var mobilePct = (int)Math.Round((double)s.MobileLeads * 100 / totalLeadsSafe);
+    var webPct = s.TotalLeads == 0 ? 0 : Math.Max(0, 100 - mobilePct);
+}
+
+<div class="admin-analytics-grid">
+    <div class="admin-card" style="margin-bottom:0;">
+        <h3 style="margin:0 0 14px; font-size:1.05rem;">Consultation Pipeline</h3>
+        <div class="metric-bar-row">
+            <div class="metric-bar-label"><span>Pending Follow-up</span><span>@s.PendingLeads / @s.TotalLeads (@pendingPct%)</span></div>
+            <div class="metric-bar-track"><div class="metric-bar-fill" style="width:@pendingPct%;"></div></div>
+        </div>
+        <div class="metric-bar-row" style="margin-bottom:0;">
+            <div class="metric-bar-label"><span>Confirmed Slots</span><span>@s.ConfirmedLeads / @s.TotalLeads (@confirmedPct%)</span></div>
+            <div class="metric-bar-track"><div class="metric-bar-fill" style="width:@confirmedPct%; background:var(--action-green);"></div></div>
+        </div>
+    </div>
+
+    <div class="admin-card" style="margin-bottom:0;">
+        <h3 style="margin:0 0 14px; font-size:1.05rem;">Booking Channels (Web vs Mobile App)</h3>
+        <div class="metric-bar-row">
+            <div class="metric-bar-label"><span>Website Bookings</span><span>@(s.TotalLeads - s.MobileLeads) (@webPct%)</span></div>
+            <div class="metric-bar-track"><div class="metric-bar-fill" style="width:@webPct%;"></div></div>
+        </div>
+        <div class="metric-bar-row" style="margin-bottom:0;">
+            <div class="metric-bar-label"><span>Mobile App API</span><span>@s.MobileLeads (@mobilePct%)</span></div>
+            <div class="metric-bar-track"><div class="metric-bar-fill" style="width:@mobilePct%; background:var(--gold);"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+        <div>
+            <h2 style="margin:0; font-size:1.18rem;">Recent Consultation Requests</h2>
+            <p style="margin:3px 0 0; font-size:0.85rem; color:var(--slate-600);">Update booking status directly or open full lead filters.</p>
+        </div>
+        <a href="/Admin/Leads" class="btn btn-outline btn-sm">View All Leads &rarr;</a>
+    </div>
+
+    @if (Model.RecentLeads.Count == 0)
+    {
+        <div class="empty-state-box" style="padding:32px;">
+            <p style="margin:0; color:var(--slate-600);">No consultation bookings yet. Bookings from Website &amp; Mobile App appear here instantly.</p>
+        </div>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Patient</th>
+                        <th>Phone</th>
+                        <th>Mode / Channel</th>
+                        <th>Topic</th>
+                        <th>Status</th>
+                        <th>Quick Update</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lead in Model.RecentLeads)
+                    {
+                        <tr>
+                            <td style="font-weight:700; color:var(--teal-700); white-space:nowrap;">@lead.BookingCode</td>
+                            <td>
+                                <strong>@lead.FullName</strong>
+                                @if (!string.IsNullOrWhiteSpace(lead.City))
+                                {
+                                    <div style="font-size:0.78rem; color:var(--slate-500);">@lead.City</div>
+                                }
+                            </td>
+                            <td><a href="tel:@lead.PhoneNumber" style="font-weight:600;">@lead.PhoneNumber</a></td>
+                            <td>
+                                <div>@lead.PreferredMode</div>
+                                <span class="lang-pill">@lead.SourceChannel</span>
+                            </td>
+                            <td>@(lead.InterestTitle ?? lead.HealthConcern ?? "General Guidance")</td>
+                            <td><span class="status-badge status-@lead.Status">@lead.Status</span></td>
+                            <td>
+                                <form method="post" action="/Admin/Leads/UpdateStatus" style="display:flex; gap:6px; align-items:center;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@lead.Id" />
+                                    <input type="hidden" name="returnToDashboard" value="true" />
+                                    <select name="status" class="form-control" style="padding:5px 8px; font-size:0.82rem; width:auto;">
+                                        @foreach (var st in LeadStatuses.All)
+                                        {
+                                            <option value="@st" selected="@(st == lead.Status)">@st</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

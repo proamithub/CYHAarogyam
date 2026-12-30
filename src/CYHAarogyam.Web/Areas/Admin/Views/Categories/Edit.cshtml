@@ -1,0 +1,60 @@
+@model AdminCategoryDto
+@{
+    ViewData["Title"] = Model.Id > 0 ? "Edit Category" : "Add Category";
+}
+
+<div class="admin-page-head">
+    <div>
+        <span class="eyebrow">Categories Manager</span>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+    <a href="/Admin/Categories" class="btn btn-outline btn-sm">&larr; Back to List</a>
+</div>
+
+<div class="admin-card" style="max-width:700px;">
+    <form method="post" action="/Admin/Categories/Edit">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="All" class="alert-error @(ViewData.ModelState.IsValid ? "" : "is-visible")"></div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="ModuleType">Module *</label>
+                <select class="form-control" asp-for="ModuleType">
+                    <option value="@ModuleTypes.Therapy">Therapy</option>
+                    <option value="@ModuleTypes.Treatment">Treatment</option>
+                    <option value="@ModuleTypes.Blog">Blog</option>
+                    <option value="@ModuleTypes.Product">Product</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="DisplayOrder">Display Order</label>
+                <input class="form-control" asp-for="DisplayOrder" type="number" />
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" asp-for="Name">Category Name *</label>
+                <input class="form-control" asp-for="Name" data-slug-source required />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Slug">URL Slug (Auto if empty)</label>
+                <input class="form-control" asp-for="Slug" data-slug-target />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="Description">Description</label>
+            <textarea class="form-control" asp-for="Description" rows="3"></textarea>
+        </div>
+
+        <div class="checkbox-row">
+            <label class="checkbox-label">
+                <input asp-for="IsActive" type="checkbox" /> Active (Visible on Website &amp; API)
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Category</button>
+    </form>
+</div>
